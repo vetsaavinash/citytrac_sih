@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "map-background",
+      "description": "A stylized map of a city.",
+      "imageUrl": "https://picsum.photos/seed/citymap/1200/800",
+      "imageHint": "city map"
+    }
+  ]
 }
