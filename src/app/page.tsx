@@ -35,7 +35,7 @@ export default function Home() {
       );
       const result = await summarizeReportsAction(reportTexts);
       setSummary(result);
-    } catch (error) => {
+    } catch (error) {
       console.error('Failed to summarize reports:', error);
     } finally {
       setIsSummarizing(false);
