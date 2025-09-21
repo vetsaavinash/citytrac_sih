@@ -5,6 +5,7 @@ import L, { type LatLngExpression, type Map } from 'leaflet';
 import 'leaflet-defaulticon-compatibility';
 import 'leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css';
 import type { Bus } from '@/lib/data';
+import { createBusIcon } from './bus-icon';
 
 type MapViewProps = {
   buses: Bus[];
@@ -42,7 +43,7 @@ export default function MapView({ buses = [], view }: MapViewProps) {
         mapInstance.current = null;
       }
     };
-  }, [view.center, view.zoom]); // Only re-run if center/zoom props change, which they don't after initial render.
+  }, []); // Only runs once on mount
 
   useEffect(() => {
     // Update map view if it changes
@@ -58,10 +59,11 @@ export default function MapView({ buses = [], view }: MapViewProps) {
       markers.current = [];
 
       // Add new markers
+      const busIcon = createBusIcon();
       buses.forEach((bus) => {
-        const marker = L.marker([bus.location.lat, bus.location.lng]).addTo(
-          mapInstance.current!
-        );
+        const marker = L.marker([bus.location.lat, bus.location.lng], {
+          icon: busIcon,
+        }).addTo(mapInstance.current!);
         marker.bindPopup(
           `<b>${bus.routeName}</b> (ID: ${bus.id})<br />Status: ${bus.status} <br />ETA: ${bus.etaMinutes} mins`
         );
