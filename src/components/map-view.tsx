@@ -51,47 +51,59 @@ export default function MapView() {
   const { buses, mapInstance, setMapInstance } = useMapContext();
   const mapRef = useRef<HTMLDivElement>(null);
 
+  // This useEffect now correctly handles initialization and cleanup
   useEffect(() => {
-    // Imperatively create the map instance only once
-    if (mapRef.current && !mapInstance) {
-      const map = new LeafletMap(mapRef.current, {
+    // Ensure this runs only on the client
+    if (typeof window === 'undefined') return;
+
+    let map: LeafletMap | null = null;
+
+    if (mapRef.current && !mapRef.current.hasAttribute('_leaflet_id')) {
+      map = new LeafletMap(mapRef.current, {
         center: [30.7333, 76.7794],
         zoom: 13,
         scrollWheelZoom: true,
       });
-
       setMapInstance(map);
-    }
-  }, [mapInstance, setMapInstance]);
 
-  // When map is created, add tile layer and markers
-  useEffect(() => {
-    if (mapInstance) {
-      // Add tile layer
-      const tileLayer = new (TileLayer as any)(
+      new (TileLayer as any)(
         'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
         {
           attribution:
             '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }
-      ).addTo(mapInstance);
+      ).addTo(map);
+    }
+    
+    // Crucial cleanup function
+    return () => {
+      if (map) {
+        map.remove();
+        setMapInstance(null);
+      }
+    };
+  }, [setMapInstance]);
 
-      // Add bus markers
-      const markerGroup = layerGroup(
-        buses.map((bus) =>
-          new (Marker as any)([bus.location.lat, bus.location.lng], {
-            icon: busIcon,
-          }).bindPopup(
+  // When mapInstance or buses change, update markers
+  useEffect(() => {
+    if (mapInstance) {
+      // Clear existing markers
+      mapInstance.eachLayer((layer) => {
+        if (layer instanceof Marker) {
+          mapInstance.removeLayer(layer);
+        }
+      });
+      
+      // Add new bus markers
+      buses.forEach((bus) =>
+        new (Marker as any)([bus.location.lat, bus.location.lng], {
+          icon: busIcon,
+        })
+          .bindPopup(
             `<b>${bus.routeName}</b> (ID: ${bus.id})<br />Status: ${bus.status}<br />Next Stop: ${bus.nextStop}`
           )
-        )
-      ).addTo(mapInstance);
-
-      return () => {
-        // Cleanup on unmount or when buses change
-        mapInstance.removeLayer(tileLayer);
-        mapInstance.removeLayer(markerGroup);
-      };
+          .addTo(mapInstance)
+      );
     }
   }, [mapInstance, buses]);
 
@@ -111,11 +123,6 @@ export default function MapView() {
       return () => clearTimeout(timer);
     }
   }, [isMapVisible, mapInstance]);
-
-  // This ensures the MapContainer is only rendered on the client
-  if (typeof window === 'undefined') {
-    return null;
-  }
 
   // The div that will hold the map
   return <div ref={mapRef} className="h-full w-full" />;
