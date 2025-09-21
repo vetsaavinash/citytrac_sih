@@ -66,7 +66,7 @@ export default function MapView() {
       });
       setMapInstance(map);
 
-      new (TileLayer as any)(
+      new (LeafletMap.TileLayer as any)(
         'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
         {
           attribution:
@@ -96,7 +96,7 @@ export default function MapView() {
       
       // Add new bus markers
       buses.forEach((bus) =>
-        new (Marker as any)([bus.location.lat, bus.location.lng], {
+        new (LeafletMap.Marker as any)([bus.location.lat, bus.location.lng], {
           icon: busIcon,
         })
           .bindPopup(
