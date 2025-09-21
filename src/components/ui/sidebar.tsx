@@ -255,15 +255,22 @@ Sidebar.displayName = "Sidebar"
 const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof SheetTriggerPrimitive>,
   React.ComponentProps<typeof SheetTriggerPrimitive>
->(({ className, ...props }, ref) => {
+>(({ className, asChild, ...props }, ref) => {
   const { isMobile, toggleSidebar } = useSidebar();
   
   if (isMobile) {
     return <SheetTriggerPrimitive ref={ref} className={cn(className)} {...props} />
   }
 
+  const Comp = asChild ? Slot : "div";
+
   return (
-    <div ref={ref} onClick={toggleSidebar} className={cn("cursor-pointer", className)} {...props} />
+    <Comp
+      ref={ref}
+      onClick={toggleSidebar}
+      className={cn("cursor-pointer", className)}
+      {...props}
+    />
   );
 })
 SidebarTrigger.displayName = "SidebarTrigger"
