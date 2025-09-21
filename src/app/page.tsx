@@ -31,6 +31,7 @@ function PageContent() {
   const [reports, setReports] = useState<IncidentReport[]>(mockReports);
   const [activeTab, setActiveTab] = useState('live-tracking');
   const [mapBuses, setMapBuses] = useState<Bus[]>(mockBuses.slice(0, 3));
+  const [focusedBus, setFocusedBus] = useState<Bus | null>(null);
   const [mapView, setMapView] = useState({
     center: [16.9891, 82.2475] as LatLngExpression,
     zoom: 11,
@@ -40,6 +41,10 @@ function PageContent() {
     mockReports.unshift(report);
     const updatedReports = [...mockReports];
     setReports(updatedReports);
+  };
+
+  const handleShowBusOnMap = (bus: Bus) => {
+    setFocusedBus(bus);
   };
 
   const getStatusVariant = (
@@ -79,11 +84,17 @@ function PageContent() {
             }
           >
             <TabsContent value="live-tracking">
-              <LiveTracking onSearchResults={setMapBuses} />
+              <LiveTracking
+                onSearchResults={setMapBuses}
+                onShowBusOnMap={handleShowBusOnMap}
+              />
             </TabsContent>
 
             <TabsContent value="nearby-buses">
-              <NearbyBuses onBusesFound={setMapBuses} />
+              <NearbyBuses
+                onBusesFound={setMapBuses}
+                onShowBusOnMap={handleShowBusOnMap}
+              />
             </TabsContent>
 
             <TabsContent value="incident-reporting">
@@ -143,7 +154,7 @@ function PageContent() {
           </div>
           {activeTab !== 'incident-reporting' && (
             <div className="hidden md:block md:col-span-1 rounded-lg overflow-hidden h-full">
-              <MapView buses={mapBuses} view={mapView} />
+              <MapView buses={mapBuses} view={mapView} focusedBus={focusedBus} />
             </div>
           )}
         </div>

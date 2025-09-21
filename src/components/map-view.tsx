@@ -13,9 +13,14 @@ type MapViewProps = {
     center: LatLngExpression;
     zoom: number;
   };
+  focusedBus: Bus | null;
 };
 
-export default function MapView({ buses = [], view }: MapViewProps) {
+export default function MapView({
+  buses = [],
+  view,
+  focusedBus,
+}: MapViewProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<Map | null>(null);
   const markers = useRef<L.Marker[]>([]);
@@ -46,13 +51,6 @@ export default function MapView({ buses = [], view }: MapViewProps) {
   }, []); // Only runs once on mount
 
   useEffect(() => {
-    // Update map view if it changes and there are no buses
-    if (mapInstance.current && buses.length === 0) {
-      mapInstance.current.setView(view.center, view.zoom);
-    }
-  }, [view, buses.length]);
-
-  useEffect(() => {
     if (mapInstance.current) {
       // Clear existing markers
       markers.current.forEach((marker) => marker.remove());
@@ -70,15 +68,24 @@ export default function MapView({ buses = [], view }: MapViewProps) {
         markers.current.push(marker);
       });
 
-      // Fit map to markers if there are any
-      if (buses.length > 0) {
+      // Fit map to markers if there are any buses, otherwise use default view
+      if (!focusedBus && buses.length > 0) {
         const bounds = L.latLngBounds(
           buses.map((bus) => [bus.location.lat, bus.location.lng])
         );
         mapInstance.current.fitBounds(bounds, { padding: [50, 50] });
+      } else if (buses.length === 0) {
+        mapInstance.current.setView(view.center, view.zoom);
       }
     }
-  }, [buses]);
+  }, [buses, focusedBus, view]); // Rerun when buses, focusedBus or view changes
+
+  useEffect(() => {
+    if (mapInstance.current && focusedBus) {
+      const { lat, lng } = focusedBus.location;
+      mapInstance.current.setView([lat, lng], 15); // Zoom in on the focused bus
+    }
+  }, [focusedBus]);
 
   return <div ref={mapRef} className="h-full w-full" />;
 }

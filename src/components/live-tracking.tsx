@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Search, Loader2, Lightbulb } from 'lucide-react';
+import { Search, Loader2, Lightbulb, MapPin } from 'lucide-react';
 import { suggestRoutesAction } from '@/app/actions';
 import type { GenerateBusRouteSuggestionsOutput } from '@/ai/flows/generate-bus-route-suggestions';
 import {
@@ -36,9 +36,13 @@ import { cn } from '@/lib/utils';
 
 type LiveTrackingProps = {
   onSearchResults: (buses: Bus[]) => void;
+  onShowBusOnMap: (bus: Bus) => void;
 };
 
-export function LiveTracking({ onSearchResults }: LiveTrackingProps) {
+export function LiveTracking({
+  onSearchResults,
+  onShowBusOnMap,
+}: LiveTrackingProps) {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [isSearching, setIsSearching] = useState(false);
@@ -211,6 +215,15 @@ export function LiveTracking({ onSearchResults }: LiveTrackingProps) {
                             ))}
                           </ol>
                         </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full"
+                          onClick={() => onShowBusOnMap(bus)}
+                        >
+                          <MapPin className="mr-2 h-4 w-4" />
+                          Show in map
+                        </Button>
                       </div>
                     </AccordionContent>
                   </AccordionItem>

@@ -16,6 +16,7 @@ import {
   AlertCircle,
   RefreshCw,
   Loader2,
+  MapPin,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -28,9 +29,13 @@ import { cn } from '@/lib/utils';
 
 type NearbyBusesProps = {
   onBusesFound: (buses: Bus[]) => void;
+  onShowBusOnMap: (bus: Bus) => void;
 };
 
-export function NearbyBuses({ onBusesFound }: NearbyBusesProps) {
+export function NearbyBuses({
+  onBusesFound,
+  onShowBusOnMap,
+}: NearbyBusesProps) {
   const [nearbyBuses, setNearbyBuses] = useState<Bus[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -164,6 +169,15 @@ export function NearbyBuses({ onBusesFound }: NearbyBusesProps) {
                         ))}
                       </ol>
                     </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => onShowBusOnMap(bus)}
+                    >
+                      <MapPin className="mr-2 h-4 w-4" />
+                      Show in map
+                    </Button>
                   </div>
                 </AccordionContent>
               </AccordionItem>
@@ -172,7 +186,7 @@ export function NearbyBuses({ onBusesFound }: NearbyBusesProps) {
         ) : (
           <div className="text-center py-10">
             <p className="text-muted-foreground">
-              No buses found nearby. Try refreshing.
+              No nearby buses found. Try refreshing.
             </p>
           </div>
         )}
