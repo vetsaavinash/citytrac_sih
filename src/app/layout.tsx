@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { MapProvider } from '@/context/map-context';
 import 'leaflet/dist/leaflet.css';
+import { AppLayout } from '@/components/app-layout';
 
 export const metadata: Metadata = {
   title: 'CityTrak',
@@ -33,7 +34,7 @@ export default function RootLayout({
         className={cn('font-body antialiased', 'min-h-screen bg-background')}
       >
         <MapProvider>
-          {children}
+          <AppLayout>{children}</AppLayout>
           <Toaster />
         </MapProvider>
       </body>

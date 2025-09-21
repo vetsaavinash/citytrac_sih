@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { AppHeader } from '@/components/app-header';
 import { LiveTracking } from '@/components/live-tracking';
 import { NearbyBuses } from '@/components/nearby-buses';
 import { IncidentReporting } from '@/components/incident-reporting';
@@ -63,7 +62,7 @@ function PageContent() {
       <Tabs
         defaultValue="live-tracking"
         onValueChange={handleTabChange}
-        className="w-full max-w-6xl mx-auto"
+        className="w-full"
       >
         <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto sm:h-10">
           <TabsTrigger id="tabs-trigger-live-tracking" value="live-tracking">
@@ -138,28 +137,25 @@ function PageContent() {
 export default function Home() {
   const { isMapVisible } = useMapContext();
   return (
-    <div className="flex flex-col h-screen bg-background">
-      <AppHeader />
-      <div className="flex flex-1 overflow-hidden">
-        <PageContent />
+    <div className="flex flex-1 overflow-hidden">
+      <PageContent />
+      <div
+        className={cn(
+          'relative transition-all duration-500 ease-in-out',
+          isMapVisible ? 'w-full md:w-[40%]' : 'w-0'
+        )}
+      >
         <div
           className={cn(
-            'relative transition-all duration-500 ease-in-out',
-            isMapVisible ? 'w-full md:w-[40%]' : 'w-0'
+            'h-full w-full p-4 md:p-8 transition-opacity duration-500 ease-in-out',
+            isMapVisible ? 'opacity-100' : 'opacity-0'
           )}
         >
-          <div
-            className={cn(
-              'h-full w-full p-4 md:p-8 transition-opacity duration-500 ease-in-out',
-              isMapVisible ? 'opacity-100' : 'opacity-0'
-            )}
-          >
-            <Card className="h-full w-full">
-              <CardContent className="h-full w-full p-0">
-                <MapView />
-              </CardContent>
-            </Card>
-          </div>
+          <Card className="h-full w-full">
+            <CardContent className="h-full w-full p-0">
+              <MapView />
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
