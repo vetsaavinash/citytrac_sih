@@ -8,7 +8,7 @@ import {
   useMap,
 } from 'react-leaflet';
 import { useMapContext } from '@/context/map-context';
-import { icon, Map as LeafletMap, layerGroup } from 'leaflet';
+import { icon, Map as LeafletMap, layerGroup, tileLayer } from 'leaflet';
 import { Bus } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useEffect, useRef } from 'react';
@@ -66,7 +66,7 @@ export default function MapView() {
       });
       setMapInstance(map);
 
-      new (LeafletMap.TileLayer as any)(
+      tileLayer(
         'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
         {
           attribution:
