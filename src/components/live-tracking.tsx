@@ -34,7 +34,11 @@ import {
 } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
 
-export function LiveTracking() {
+type LiveTrackingProps = {
+  onSearchResults: (buses: Bus[]) => void;
+};
+
+export function LiveTracking({ onSearchResults }: LiveTrackingProps) {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [isSearching, setIsSearching] = useState(false);
@@ -56,6 +60,7 @@ export function LiveTracking() {
       const shuffled = [...mockBuses].sort(() => 0.5 - Math.random());
       const busesToShow = shuffled.slice(0, 5);
       setSearchResults(busesToShow);
+      onSearchResults(busesToShow);
       if (busesToShow.length > 0) {
       }
       setIsSearching(false);
