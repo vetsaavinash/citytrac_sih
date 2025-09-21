@@ -4,4 +4,5 @@ export type IncidentReport = {
   incidentType: string;
   details: string;
   timestamp: string;
+  status: 'Pending' | 'In Review' | 'Resolved';
 };

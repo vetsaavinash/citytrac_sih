@@ -13,39 +13,24 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { summarizeReportsAction } from '@/app/actions';
-import { Loader2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import type { IncidentReport } from '@/lib/types';
 import { useMapContext } from '@/context/map-context';
 import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 // Dynamically import MapView to prevent SSR issues with Leaflet
 const MapView = dynamic(() => import('@/components/map-view'), { ssr: false });
 
 function PageContent() {
   const [reports, setReports] = useState<IncidentReport[]>([]);
-  const [summary, setSummary] = useState('');
-  const [isSummarizing, setIsSummarizing] = useState(false);
   const { setIsMapVisible } = useMapContext();
 
-  const handleAddReport = async (report: IncidentReport) => {
+  const handleAddReport = (report: IncidentReport) => {
     const updatedReports = [...reports, report];
     setReports(updatedReports);
-
-    setIsSummarizing(true);
-    try {
-      const reportTexts = updatedReports.map(
-        (r) =>
-          `On route ${r.busRoute} at ${r.location}, a user reported: ${r.incidentType} - ${r.details} on ${r.timestamp}`
-      );
-      const result = await summarizeReportsAction(reportTexts);
-      setSummary(result);
-    } catch (error) {
-      console.error('Failed to summarize reports:', error);
-    } finally {
-      setIsSummarizing(false);
-    }
+    // You could optionally still call the summarization action here if needed
   };
 
   const handleTabChange = (value: string) => {
@@ -53,6 +38,21 @@ function PageContent() {
       setIsMapVisible(true);
     } else {
       setIsMapVisible(false);
+    }
+  };
+
+  const getStatusVariant = (
+    status: IncidentReport['status']
+  ): 'default' | 'destructive' | 'secondary' => {
+    switch (status) {
+      case 'Resolved':
+        return 'default';
+      case 'In Review':
+        return 'secondary';
+      case 'Pending':
+        return 'destructive';
+      default:
+        return 'secondary';
     }
   };
 
@@ -84,22 +84,46 @@ function PageContent() {
             <IncidentReporting onAddReport={handleAddReport} />
             <Card>
               <CardHeader>
-                <CardTitle>Incident Summary</CardTitle>
+                <CardTitle>Submitted Reports</CardTitle>
                 <CardDescription>
-                  An AI-powered summary of all submitted reports.
+                  Live track the status of all submitted incident reports.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {isSummarizing ? (
-                  <div className="flex items-center justify-center h-40">
-                    <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground h-40 overflow-y-auto">
-                    {summary ||
-                      'No reports submitted yet. The summary will appear here once reports are made.'}
-                  </p>
-                )}
+                <ScrollArea className="h-[450px]">
+                  {reports.length === 0 ? (
+                    <div className="flex items-center justify-center h-full">
+                      <p className="text-sm text-muted-foreground">
+                        No reports submitted yet.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {reports.map((report, index) => (
+                        <div
+                          key={index}
+                          className="p-4 border rounded-lg bg-card"
+                        >
+                          <div className="flex justify-between items-start">
+                            <div>
+                              <p className="font-semibold">{report.incidentType}</p>
+                              <p className="text-sm text-muted-foreground">
+                                Route: {report.busRoute} | At: {report.location}
+                              </p>
+                            </div>
+                            <Badge variant={getStatusVariant(report.status)}>
+                              {report.status}
+                            </Badge>
+                          </div>
+                          <p className="text-sm mt-2">{report.details}</p>
+                          <p className="text-xs text-muted-foreground mt-2 text-right">
+                            {report.timestamp}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </ScrollArea>
               </CardContent>
             </Card>
           </div>

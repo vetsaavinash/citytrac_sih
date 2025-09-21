@@ -67,6 +67,7 @@ export function IncidentReporting({ onAddReport }: IncidentReportingProps) {
     const report: IncidentReport = {
       ...values,
       timestamp: new Date().toLocaleString(),
+      status: 'Pending',
     };
 
     // Simulate network delay
@@ -91,11 +92,12 @@ export function IncidentReporting({ onAddReport }: IncidentReportingProps) {
       </CardHeader>
       <CardContent>
         {isSubmitted ? (
-          <div className="flex flex-col items-center justify-center h-full min-h-[300px] text-center animate-in fade-in-50">
+          <div className="flex flex-col items-center justify-center h-full min-h-[450px] text-center animate-in fade-in-50">
             <CheckCircle className="w-16 h-16 text-green-500 mb-4" />
             <h3 className="text-xl font-semibold">Report Submitted</h3>
             <p className="text-muted-foreground mt-2">
-              Thank you for your feedback. We will look into it shortly.
+              Thank you for your feedback! You can track its status in the
+              'Submitted Reports' list.
             </p>
           </div>
         ) : (
