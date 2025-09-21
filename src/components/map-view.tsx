@@ -48,7 +48,7 @@ export default function MapView() {
       zoom={13}
       scrollWheelZoom={true}
       className="h-full w-full"
-      ref={setMapInstance}
+      whenCreated={setMapInstance}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

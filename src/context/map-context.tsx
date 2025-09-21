@@ -1,7 +1,7 @@
 'use client';
 
 import type { Bus } from '@/lib/data';
-import type { LatLngExpression, Map } from 'leaflet';
+import type { LatLngExpression, Map as LeafletMap } from 'leaflet';
 import {
   createContext,
   useContext,
@@ -9,6 +9,7 @@ import {
   ReactNode,
   Dispatch,
   SetStateAction,
+  useEffect,
 } from 'react';
 
 interface MapContextType {
@@ -21,8 +22,8 @@ interface MapContextType {
   setView: (center: LatLngExpression, zoom: number) => void;
   isMapVisible: boolean;
   setIsMapVisible: Dispatch<SetStateAction<boolean>>;
-  mapInstance: Map | null;
-  setMapInstance: (map: Map | null) => void;
+  mapInstance: LeafletMap | null;
+  setMapInstance: (map: LeafletMap | null) => void;
 }
 
 const MapContext = createContext<MapContextType | undefined>(undefined);
@@ -33,8 +34,8 @@ export function MapProvider({ children }: { children: ReactNode }) {
     center: [30.7333, 76.7794] as LatLngExpression,
     zoom: 13,
   });
-  const [isMapVisible, setIsMapVisible] = useState(false);
-  const [mapInstance, setMapInstance] = useState<Map | null>(null);
+  const [isMapVisible, setIsMapVisible] = useState(true);
+  const [mapInstance, setMapInstance] = useState<LeafletMap | null>(null);
 
   const setView = (center: LatLngExpression, zoom: number) => {
     setMapView({ center, zoom });
@@ -42,6 +43,13 @@ export function MapProvider({ children }: { children: ReactNode }) {
       mapInstance.setView(center, zoom);
     }
   };
+
+  useEffect(() => {
+    if (mapInstance) {
+      // Set the initial view of the map when the instance is ready
+      mapInstance.setView(mapView.center, mapView.zoom);
+    }
+  }, [mapInstance]); // Only run when mapInstance is set
 
   return (
     <MapContext.Provider

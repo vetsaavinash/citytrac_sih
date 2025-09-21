@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Search, Loader2, Lightbulb } from 'lucide-react';
+import { Search, Loader2, Lightbulb, Route } from 'lucide-react';
 import { suggestRoutesAction } from '@/app/actions';
 import type { GenerateBusRouteSuggestionsOutput } from '@/ai/flows/generate-bus-route-suggestions';
 import {
@@ -26,6 +26,7 @@ import {
 import { mockBuses } from '@/lib/data';
 import type { Bus } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
+import { useMapContext } from '@/context/map-context';
 
 export function LiveTracking() {
   const [from, setFrom] = useState('');
@@ -33,6 +34,7 @@ export function LiveTracking() {
   const [isSearching, setIsSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<Bus[]>([]);
   const { toast } = useToast();
+  const { setBuses, setView, setIsMapVisible } = useMapContext();
 
   const [suggestions, setSuggestions] =
     useState<GenerateBusRouteSuggestionsOutput | null>(null);
@@ -43,12 +45,21 @@ export function LiveTracking() {
     if (!from || !to) return;
     setIsSearching(true);
     setSearchResults([]);
+    setIsMapVisible(true);
     setTimeout(() => {
       // In a real app, you would filter buses based on the route.
       // For this demo, we'll just show a random subset of mock buses.
       const shuffled = [...mockBuses].sort(() => 0.5 - Math.random());
       const busesToShow = shuffled.slice(0, 5);
       setSearchResults(busesToShow);
+      setBuses(busesToShow); // Update buses on the map
+      if (busesToShow.length > 0) {
+        // Center map on the first bus
+        setView(
+          [busesToShow[0].location.lat, busesToShow[0].location.lng],
+          14
+        );
+      }
       setIsSearching(false);
       toast({
         title: 'Search Complete',
@@ -73,14 +84,20 @@ export function LiveTracking() {
     setIsSuggesting(false);
     setShowSuggestions(true);
   };
+  
+  const handleViewOnMap = (bus: Bus) => {
+    setView([bus.location.lat, bus.location.lng], 15);
+    setIsMapVisible(true);
+  };
+
 
   return (
     <>
       <Card>
         <CardHeader>
-          <CardTitle>Live Bus Tracking</CardTitle>
+          <CardTitle>Route Search</CardTitle>
           <CardDescription>
-            Find your bus in real-time by searching for your route.
+            Find buses by searching for your start and end points.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -138,24 +155,35 @@ export function LiveTracking() {
         <Card className="mt-6">
           <CardHeader>
             <CardTitle>Search Results</CardTitle>
-            <CardDescription>Buses available for your selected route.</CardDescription>
+            <CardDescription>
+              Buses available for your selected route.
+            </CardDescription>
           </CardHeader>
           <CardContent>
-             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-               {searchResults.map((bus) => (
-                 <Card key={bus.id}>
-                   <CardHeader>
-                     <CardTitle>{bus.routeName}</CardTitle>
-                     <CardDescription>Bus ID: {bus.id}</CardDescription>
-                   </CardHeader>
-                   <CardContent>
-                      <p>Status: {bus.status}</p>
-                      <p>Next Stop: {bus.nextStop}</p>
-                      <p>ETA: {bus.etaMinutes} minutes</p>
-                   </CardContent>
-                 </Card>
-               ))}
-             </div>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {searchResults.map((bus) => (
+                <Card key={bus.id}>
+                  <CardHeader>
+                    <CardTitle className="flex items-center justify-between">
+                      {bus.routeName}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleViewOnMap(bus)}
+                      >
+                        <Route className="h-5 w-5" />
+                      </Button>
+                    </CardTitle>
+                    <CardDescription>Bus ID: {bus.id}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <p>Status: {bus.status}</p>
+                    <p>Next Stop: {bus.nextStop}</p>
+                    <p>ETA: {bus.etaMinutes} minutes</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </CardContent>
         </Card>
       )}
@@ -191,7 +219,9 @@ export function LiveTracking() {
                 </p>
               )}
 
-              <h4 className="font-semibold text-foreground mt-4">Reasoning:</h4>
+              <h4 className="font-semibold text-foreground mt-4">
+                Reasoning:
+              </h4>
               <p className="text-sm text-muted-foreground">
                 {suggestions?.reasoning}
               </p>

@@ -19,27 +19,38 @@ import {
   AlertCircle,
   RefreshCw,
   Loader2,
+  Map,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { useMapContext } from '@/context/map-context';
 
 export function NearbyBuses() {
   const [nearbyBuses, setNearbyBuses] = useState<Bus[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
+  const { setBuses, setView, setIsMapVisible } = useMapContext();
 
   const findNearbyBuses = () => {
     setIsLoading(true);
     setError(null);
     setNearbyBuses([]);
+    // Ensure map is visible when this tab is active
+    setIsMapVisible(true);
     setTimeout(() => {
       try {
         const shuffled = [...mockBuses].sort(() => 0.5 - Math.random());
         const foundBuses = shuffled.slice(0, 3);
         setNearbyBuses(foundBuses);
+        setBuses(foundBuses); // Update buses on map
+        if (foundBuses.length > 0) {
+          // Center map on the first bus
+          setView([foundBuses[0].location.lat, foundBuses[0].location.lng], 14);
+        }
       } catch (e) {
         setError('Could not fetch nearby buses. Please try again.');
+        setBuses([]);
       } finally {
         setIsLoading(false);
       }
@@ -48,7 +59,17 @@ export function NearbyBuses() {
 
   useEffect(() => {
     findNearbyBuses();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleViewOnMap = (bus: Bus) => {
+    setView([bus.location.lat, bus.location.lng], 15);
+    setIsMapVisible(true);
+    toast({
+      title: 'Centering Map',
+      description: `Showing location for bus ${bus.id}.`,
+    });
+  };
 
   const getStatusVariant = (
     status: Bus['status']
@@ -123,7 +144,9 @@ export function NearbyBuses() {
                     <Clock className="w-4 h-4 text-muted-foreground" />
                     <span>
                       ETA:{' '}
-                      <span className="font-semibold">{bus.etaMinutes} min</span>
+                      <span className="font-semibold">
+                        {bus.etaMinutes} min
+                      </span>
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
@@ -135,8 +158,13 @@ export function NearbyBuses() {
                   </div>
                 </CardContent>
                 <CardFooter>
-                   <Button variant="secondary" className="w-full" onClick={() => toast({ title: 'Feature coming soon!', description: 'Live bus location will be shown here.' })}>
-                    Show Details
+                  <Button
+                    variant="secondary"
+                    className="w-full"
+                    onClick={() => handleViewOnMap(bus)}
+                  >
+                    <Map className="mr-2 h-4 w-4" />
+                    Show on Map
                   </Button>
                 </CardFooter>
               </Card>
