@@ -44,10 +44,8 @@ export function NearbyBuses() {
         const shuffled = [...mockBuses].sort(() => 0.5 - Math.random());
         const foundBuses = shuffled.slice(0, 3);
         setNearbyBuses(foundBuses);
+        // We set all found buses on the map, but we don't show the map until the user clicks a specific bus.
         setBuses(foundBuses);
-        if (foundBuses.length > 0) {
-          setView(foundBuses[0].location, 13);
-        }
       } catch (e) {
         setError('Could not fetch nearby buses. Please try again.');
       } finally {
@@ -58,21 +56,21 @@ export function NearbyBuses() {
 
   const handleViewOnMap = (bus: Bus) => {
     setView(bus.location, 15);
-    setBuses([bus]);
+    setBuses([bus]); // Only show the selected bus on the map
     setIsMapVisible(true);
     toast({
       title: 'Bus Located',
       description: `Showing bus ${bus.id} on the map.`,
     });
     // Switch to the live tracking tab
-    const trackingTab = document.querySelector('button[data-state="inactive"][value="live-tracking"]') as HTMLButtonElement | null;
-    trackingTab?.click();
+    document.getElementById('tabs-trigger-live-tracking')?.click();
   };
 
 
   // Fetch buses on initial component mount
   useEffect(() => {
     findNearbyBuses();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const getStatusVariant = (
@@ -97,7 +95,7 @@ export function NearbyBuses() {
           <div>
             <CardTitle>Buses Near You</CardTitle>
             <CardDescription>
-              Live status of buses within a 5km radius.
+              Live status of buses within your vicinity.
             </CardDescription>
           </div>
           <Button

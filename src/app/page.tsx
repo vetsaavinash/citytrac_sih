@@ -62,7 +62,7 @@ function PageContent() {
           className="w-full max-w-6xl mx-auto"
         >
           <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto sm:h-10">
-            <TabsTrigger value="live-tracking">Route Search</TabsTrigger>
+            <TabsTrigger id="tabs-trigger-live-tracking" value="live-tracking">Route Search</TabsTrigger>
             <TabsTrigger value="nearby-buses">Nearby Buses</TabsTrigger>
             <TabsTrigger value="incident-reporting">
               Report Incident

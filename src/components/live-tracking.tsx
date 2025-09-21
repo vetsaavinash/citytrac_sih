@@ -42,13 +42,10 @@ export function LiveTracking() {
     setIsSearching(true);
     setTimeout(() => {
       // In a real app, you would filter buses based on the route.
-      const routeBuses = mockBuses.filter(
-        (bus) =>
-          bus.routeName.toLowerCase().includes(from.toLowerCase()) ||
-          bus.routeName.toLowerCase().includes(to.toLowerCase())
-      );
-      const busesToShow =
-        routeBuses.length > 0 ? routeBuses : mockBuses.slice(0, 3);
+      // For this demo, we'll just show a random subset of mock buses.
+      const shuffled = [...mockBuses].sort(() => 0.5 - Math.random());
+      const busesToShow = shuffled.slice(0, 5);
+      
       setBuses(busesToShow);
       setIsMapVisible(true);
       if (busesToShow.length > 0) {
