@@ -40,7 +40,6 @@ export default function MapView() {
       scrollWheelZoom={true}
       className="h-full w-full"
       whenCreated={setMapInstance}
-      unmountOnCollapse={true}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

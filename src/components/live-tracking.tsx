@@ -51,10 +51,10 @@ export function LiveTracking() {
         routeBuses.length > 0 ? routeBuses : mockBuses.slice(0, 3);
       setBuses(busesToShow);
       setIsMapVisible(true);
-      setIsSearching(false);
       if (busesToShow.length > 0) {
         setView(busesToShow[0].location, 13);
       }
+      setIsSearching(false);
     }, 1500);
   };
 
