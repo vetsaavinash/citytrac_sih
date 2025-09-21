@@ -46,11 +46,11 @@ export default function MapView({ buses = [], view }: MapViewProps) {
   }, []); // Only runs once on mount
 
   useEffect(() => {
-    // Update map view if it changes
-    if (mapInstance.current) {
+    // Update map view if it changes and there are no buses
+    if (mapInstance.current && buses.length === 0) {
       mapInstance.current.setView(view.center, view.zoom);
     }
-  }, [view]);
+  }, [view, buses.length]);
 
   useEffect(() => {
     if (mapInstance.current) {
@@ -69,6 +69,14 @@ export default function MapView({ buses = [], view }: MapViewProps) {
         );
         markers.current.push(marker);
       });
+
+      // Fit map to markers if there are any
+      if (buses.length > 0) {
+        const bounds = L.latLngBounds(
+          buses.map((bus) => [bus.location.lat, bus.location.lng])
+        );
+        mapInstance.current.fitBounds(bounds, { padding: [50, 50] });
+      }
     }
   }, [buses]);
 
