@@ -8,7 +8,7 @@ import {
   useMap,
 } from 'react-leaflet';
 import { useMapContext } from '@/context/map-context';
-import { icon, type Map as LeafletMap } from 'leaflet';
+import { icon, Map as LeafletMap, layerGroup } from 'leaflet';
 import { Bus } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { useEffect, useRef } from 'react';
