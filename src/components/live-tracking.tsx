@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Search, Map, Bus, Loader2, Lightbulb } from 'lucide-react';
+import { Search, Loader2, Lightbulb } from 'lucide-react';
 import { suggestRoutesAction } from '@/app/actions';
 import type { GenerateBusRouteSuggestionsOutput } from '@/ai/flows/generate-bus-route-suggestions';
 import {
@@ -23,22 +23,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import dynamic from 'next/dynamic';
-import type { Bus as BusType } from '@/lib/data';
 import { mockBuses } from '@/lib/data';
 import { useMapContext } from '@/context/map-context';
-
-const MapView = dynamic(() => import('@/components/map-view'), {
-  ssr: false,
-  loading: () => <div className="h-96 w-full bg-muted animate-pulse" />,
-});
 
 export function LiveTracking() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [isSearching, setIsSearching] = useState(false);
-  const [showMap, setShowMap] = useState(false);
-  const { setBuses, setView } = useMapContext();
+  const { setBuses, setView, setIsMapVisible } = useMapContext();
 
   const [suggestions, setSuggestions] =
     useState<GenerateBusRouteSuggestionsOutput | null>(null);
@@ -50,14 +42,18 @@ export function LiveTracking() {
     setIsSearching(true);
     setTimeout(() => {
       // In a real app, you would filter buses based on the route.
-      const routeBuses = mockBuses.filter((bus) =>
-        bus.routeName.toLowerCase().includes(from.toLowerCase()) || bus.routeName.toLowerCase().includes(to.toLowerCase())
+      const routeBuses = mockBuses.filter(
+        (bus) =>
+          bus.routeName.toLowerCase().includes(from.toLowerCase()) ||
+          bus.routeName.toLowerCase().includes(to.toLowerCase())
       );
-      setBuses(routeBuses.length > 0 ? routeBuses : mockBuses.slice(0, 3));
-      setShowMap(true);
+      const busesToShow =
+        routeBuses.length > 0 ? routeBuses : mockBuses.slice(0, 3);
+      setBuses(busesToShow);
+      setIsMapVisible(true);
       setIsSearching(false);
-      if (routeBuses.length > 0) {
-        setView(routeBuses[0].location, 13);
+      if (busesToShow.length > 0) {
+        setView(busesToShow[0].location, 13);
       }
     }, 1500);
   };
@@ -136,19 +132,6 @@ export function LiveTracking() {
               </Button>
             </div>
           </div>
-          {showMap && (
-            <div className="mt-6 animate-in fade-in-50 duration-500">
-              <div className="flex items-center gap-2 p-3 bg-blue-50 border border-blue-200 text-blue-800 rounded-lg dark:bg-blue-900/20 dark:text-blue-200 dark:border-blue-800">
-                <Map className="h-5 w-5" />
-                <p className="text-sm font-medium">
-                  Showing available buses for your route
-                </p>
-              </div>
-              <div className="relative w-full aspect-video bg-muted rounded-lg overflow-hidden mt-6">
-                <MapView />
-              </div>
-            </div>
-          )}
         </CardContent>
       </Card>
 

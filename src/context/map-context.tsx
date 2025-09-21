@@ -2,7 +2,14 @@
 
 import type { Bus } from '@/lib/data';
 import type { LatLngExpression } from 'leaflet';
-import { createContext, useContext, useState, ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  Dispatch,
+  SetStateAction,
+} from 'react';
 
 interface MapContextType {
   buses: Bus[];
@@ -12,6 +19,8 @@ interface MapContextType {
     zoom: number;
   };
   setView: (center: LatLngExpression, zoom: number) => void;
+  isMapVisible: boolean;
+  setIsMapVisible: Dispatch<SetStateAction<boolean>>;
 }
 
 const MapContext = createContext<MapContextType | undefined>(undefined);
@@ -22,13 +31,23 @@ export function MapProvider({ children }: { children: ReactNode }) {
     center: [30.7333, 76.7794] as LatLngExpression,
     zoom: 13,
   });
+  const [isMapVisible, setIsMapVisible] = useState(false);
 
   const setView = (center: LatLngExpression, zoom: number) => {
     setMapView({ center, zoom });
   };
 
   return (
-    <MapContext.Provider value={{ buses, setBuses, mapView, setView }}>
+    <MapContext.Provider
+      value={{
+        buses,
+        setBuses,
+        mapView,
+        setView,
+        isMapVisible,
+        setIsMapVisible,
+      }}
+    >
       {children}
     </MapContext.Provider>
   );

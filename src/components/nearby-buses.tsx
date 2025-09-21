@@ -29,7 +29,7 @@ export function NearbyBuses() {
   const [nearbyBuses, setNearbyBuses] = useState<Bus[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { setBuses, setView } = useMapContext();
+  const { setBuses, setView, setIsMapVisible } = useMapContext();
   const { toast } = useToast();
 
   const findNearbyBuses = () => {
@@ -59,6 +59,7 @@ export function NearbyBuses() {
   const handleViewOnMap = (bus: Bus) => {
     setView(bus.location, 15);
     setBuses([bus]);
+    setIsMapVisible(true);
     toast({
       title: 'Bus Located',
       description: `Showing bus ${bus.id} on the map.`,
@@ -66,12 +67,6 @@ export function NearbyBuses() {
     // Switch to the live tracking tab
     const trackingTab = document.querySelector('button[data-state="inactive"][value="live-tracking"]') as HTMLButtonElement | null;
     trackingTab?.click();
-    // Also need to trigger the search in live tracking to show the map
-    const searchButton = document.querySelector('#search-button') as HTMLButtonElement | null;
-    if(searchButton && searchButton.disabled) {
-      // already searched, just update map
-    }
-    
   };
 
 
