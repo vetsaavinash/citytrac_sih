@@ -42,12 +42,12 @@ export default function MapView() {
   const { buses, mapInstance, setMapInstance, mapView, isMapVisible } =
     useMapContext();
   const mapRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<LeafletMap | null>(null);
 
   // This useEffect now correctly handles initialization and cleanup
   useEffect(() => {
-    if (mapRef.current && !mapInstanceRef.current) {
-      const map = new LeafletMap(mapRef.current, {
+    let map: LeafletMap | null = null;
+    if (mapRef.current && !mapInstance) {
+      map = new LeafletMap(mapRef.current, {
         center: [30.7333, 76.7794],
         zoom: 13,
         scrollWheelZoom: false, // Disable scroll wheel zoom by default
@@ -58,19 +58,14 @@ export default function MapView() {
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map);
 
-      mapInstanceRef.current = map;
       setMapInstance(map);
     }
 
     // Crucial cleanup function
     return () => {
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
-        mapInstanceRef.current = null;
-        // Also update the context to reflect the removal
-        if (mapInstance) {
-          setMapInstance(null);
-        }
+      if (map) {
+        map.remove();
+        setMapInstance(null);
       }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
