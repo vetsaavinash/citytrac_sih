@@ -13,60 +13,68 @@ export type Bus = {
   nextStop: string;
 };
 
+// Locations: Kakinada (16.9891, 82.2475), Rajahmundry (17.0005, 81.8040), Amalapuram (16.5779, 82.0064), Tuni (17.3551, 82.5492)
 export const mockBuses: Bus[] = [
   {
-    id: 'BUS-001',
+    id: 'BUS-101',
     routeId: 'R1',
-    routeName: 'City Center Loop',
-    location: { lat: 30.7333, lng: 76.7794 },
+    routeName: 'Kakinada - Rajahmundry',
+    location: { lat: 16.99, lng: 82.24 }, // Near Kakinada
     status: 'On Time',
-    etaMinutes: 5,
-    nextStop: 'Sector 17 Plaza',
+    etaMinutes: 15,
+    nextStop: 'Samalkot',
   },
   {
-    id: 'BUS-002',
-    routeId: 'R2',
-    routeName: 'Tech Park Express',
-    location: { lat: 30.735, lng: 76.776 },
+    id: 'BUS-102',
+    routeId: 'R1',
+    routeName: 'Kakinada - Rajahmundry',
+    location: { lat: 17.04, lng: 82.18 }, // Near Peddapuram
     status: 'Delayed',
-    etaMinutes: 12,
-    nextStop: 'DLF IT Park',
+    etaMinutes: 25,
+    nextStop: 'Rangampeta',
   },
   {
-    id: 'BUS-003',
-    routeId: 'R1',
-    routeName: 'City Center Loop',
-    location: { lat: 30.73, lng: 76.782 },
-    status: 'On Time',
-    etaMinutes: 8,
-    nextStop: 'Rose Garden',
-  },
-  {
-    id: 'BUS-004',
-    routeId: 'R3',
-    routeName: 'University Line',
-    location: { lat: 30.74, lng: 76.785 },
-    status: 'On Time',
-    etaMinutes: 3,
-    nextStop: 'Panjab University',
-  },
-  {
-    id: 'BUS-005',
+    id: 'BUS-201',
     routeId: 'R2',
-    routeName: 'Tech Park Express',
-    location: { lat: 30.738, lng: 76.772 },
+    routeName: 'Kakinada - Amalapuram',
+    location: { lat: 16.83, lng: 82.24 }, // Near Korangi
+    status: 'On Time',
+    etaMinutes: 10,
+    nextStop: 'Yanam',
+  },
+  {
+    id: 'BUS-202',
+    routeId: 'R2',
+    routeName: 'Kakinada - Amalapuram',
+    location: { lat: 16.65, lng: 82.15 }, // Near Mummidivaram
+    status: 'On Time',
+    etaMinutes: 20,
+    nextStop: 'Amalapuram',
+  },
+  {
+    id: 'BUS-301',
+    routeId: 'R3',
+    routeName: 'Rajahmundry - Tuni',
+    location: { lat: 17.01, lng: 81.82 }, // Near Diwancheruvu
     status: 'Maintenance',
     etaMinutes: 99,
     nextStop: 'Depot',
   },
+  {
+    id: 'BUS-302',
+    routeId: 'R3',
+    routeName: 'Rajahmundry - Tuni',
+    location: { lat: 17.2, lng: 82.1 }, // Near Calacheruvu
+    status: 'On Time',
+    etaMinutes: 30,
+    nextStop: 'Moranpudi Jn.',
+  },
 ];
 
 export const mockRoutes: string[] = [
-  'City Center Loop',
-  'Tech Park Express',
-  'University Line',
-  'Hospital Connect',
-  'Airport Shuttle',
+  'Kakinada - Rajahmundry',
+  'Kakinada - Amalapuram',
+  'Rajahmundry - Tuni',
 ];
 
 export const incidentTypes: string[] = [
@@ -82,39 +90,21 @@ export const incidentTypes: string[] = [
 // For now, we use mock data that can be updated.
 export const mockReports: IncidentReport[] = [
   {
-    busRoute: 'Tech Park Express',
-    location: 'Near City Center Plaza',
+    busRoute: 'Kakinada - Rajahmundry',
+    location: 'Near Peddapuram',
     incidentType: 'Heavy Traffic',
     details:
-      'Bus BUS-002 on Tech Park Express is delayed by 15 minutes due to heavy traffic near City Center Plaza.',
+      'Bus BUS-102 on Kakinada - Rajahmundry route is delayed by 10 minutes due to heavy traffic.',
     timestamp: new Date().toLocaleString(),
     status: 'Pending',
   },
   {
-    busRoute: 'Tech Park Express',
+    busRoute: 'Rajahmundry - Tuni',
     location: 'Depot',
     incidentType: 'Breakdown',
     details:
-      'Breakdown reported for BUS-005. It is currently at the depot for maintenance.',
+      'Breakdown reported for BUS-301. It is currently at the depot for maintenance.',
     timestamp: new Date().toLocaleString(),
     status: 'In Review',
-  },
-  {
-    busRoute: 'City Center Loop',
-    location: 'Evening peak hours',
-    incidentType: 'Overcrowding',
-    details:
-      'Overcrowding reported on the City Center Loop (BUS-001) during evening peak hours.',
-    timestamp: new Date().toLocaleString(),
-    status: 'Pending',
-  },
-  {
-    busRoute: 'University Line',
-    location: 'University Road',
-    incidentType: 'Road Closure',
-    details:
-      'Road closure on University Line affecting BUS-004. Rerouting may be necessary.',
-    timestamp: new Date().toLocaleString(),
-    status: 'Resolved',
   },
 ];

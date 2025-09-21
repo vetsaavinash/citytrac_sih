@@ -6,12 +6,13 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Search, Loader2, Lightbulb, Route } from 'lucide-react';
+import { Search, Loader2, Lightbulb, Map } from 'lucide-react';
 import { suggestRoutesAction } from '@/app/actions';
 import type { GenerateBusRouteSuggestionsOutput } from '@/ai/flows/generate-bus-route-suggestions';
 import {
@@ -23,7 +24,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { mockBuses } from '@/lib/data';
+import { mockBuses, mockReports } from '@/lib/data';
 import type { Bus } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { useMapContext } from '@/context/map-context';
@@ -71,25 +72,29 @@ export function LiveTracking() {
   const handleGetSuggestions = async () => {
     if (!from || !to) return;
     setIsSuggesting(true);
+    // Use the real incident reports for suggestions
+    const incidents = mockReports.map(
+      (r) => `${r.incidentType} at ${r.location}: ${r.details}`
+    );
     const result = await suggestRoutesAction({
       startLocation: from,
       destination: to,
       currentRoute: 'Any available route',
-      incidents: [
-        'Heavy traffic reported near City Center Plaza',
-        'Bus breakdown on Tech Park Express route',
-      ],
+      incidents,
     });
     setSuggestions(result);
     setIsSuggesting(false);
     setShowSuggestions(true);
   };
-  
+
   const handleViewOnMap = (bus: Bus) => {
     setView([bus.location.lat, bus.location.lng], 15);
     setIsMapVisible(true);
+    toast({
+      title: 'Centering Map',
+      description: `Showing location for bus ${bus.id}.`,
+    });
   };
-
 
   return (
     <>
@@ -106,7 +111,7 @@ export function LiveTracking() {
               <Label htmlFor="from">From</Label>
               <Input
                 id="from"
-                placeholder="e.g., Central Station"
+                placeholder="e.g., Kakinada"
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
               />
@@ -115,7 +120,7 @@ export function LiveTracking() {
               <Label htmlFor="to">To</Label>
               <Input
                 id="to"
-                placeholder="e.g., Tech Park"
+                placeholder="e.g., Rajahmundry"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
               />
@@ -162,25 +167,28 @@ export function LiveTracking() {
           <CardContent>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {searchResults.map((bus) => (
-                <Card key={bus.id}>
+                <Card key={bus.id} className="flex flex-col">
                   <CardHeader>
                     <CardTitle className="flex items-center justify-between">
                       {bus.routeName}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleViewOnMap(bus)}
-                      >
-                        <Route className="h-5 w-5" />
-                      </Button>
                     </CardTitle>
                     <CardDescription>Bus ID: {bus.id}</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex-grow">
                     <p>Status: {bus.status}</p>
                     <p>Next Stop: {bus.nextStop}</p>
                     <p>ETA: {bus.etaMinutes} minutes</p>
                   </CardContent>
+                  <CardFooter>
+                    <Button
+                      variant="secondary"
+                      className="w-full"
+                      onClick={() => handleViewOnMap(bus)}
+                    >
+                      <Map className="mr-2 h-4 w-4" />
+                      Show on Map
+                    </Button>
+                  </CardFooter>
                 </Card>
               ))}
             </div>
