@@ -42,20 +42,21 @@ export default function MapView() {
   const { buses, mapInstance, setMapInstance, mapView, isMapVisible } =
     useMapContext();
   const mapRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<LeafletMap | null>(null);
 
   // This useEffect now correctly handles initialization and cleanup
   useEffect(() => {
     // Ensure this runs only on the client
     if (typeof window === 'undefined') return;
 
-    let map: LeafletMap | null = null;
-
     if (mapRef.current && !mapRef.current.hasAttribute('_leaflet_id')) {
-      map = new LeafletMap(mapRef.current, {
+      const map = new LeafletMap(mapRef.current, {
         center: [30.7333, 76.7794],
         zoom: 13,
         scrollWheelZoom: true,
       });
+      
+      mapInstanceRef.current = map;
       setMapInstance(map);
 
       tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -66,8 +67,9 @@ export default function MapView() {
 
     // Crucial cleanup function
     return () => {
-      if (map) {
-        map.remove();
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
         setMapInstance(null);
       }
     };
