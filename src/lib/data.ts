@@ -1,3 +1,5 @@
+import type { IncidentReport } from './types';
+
 export type Bus = {
   id: string;
   routeId: string;
@@ -74,4 +76,45 @@ export const incidentTypes: string[] = [
   'Heavy Traffic',
   'Road Closure',
   'Other',
+];
+
+// In a real app, this data would come from a database.
+// For now, we use mock data that can be updated.
+export const mockReports: IncidentReport[] = [
+  {
+    busRoute: 'Tech Park Express',
+    location: 'Near City Center Plaza',
+    incidentType: 'Heavy Traffic',
+    details:
+      'Bus BUS-002 on Tech Park Express is delayed by 15 minutes due to heavy traffic near City Center Plaza.',
+    timestamp: new Date().toLocaleString(),
+    status: 'Pending',
+  },
+  {
+    busRoute: 'Tech Park Express',
+    location: 'Depot',
+    incidentType: 'Breakdown',
+    details:
+      'Breakdown reported for BUS-005. It is currently at the depot for maintenance.',
+    timestamp: new Date().toLocaleString(),
+    status: 'In Review',
+  },
+  {
+    busRoute: 'City Center Loop',
+    location: 'Evening peak hours',
+    incidentType: 'Overcrowding',
+    details:
+      'Overcrowding reported on the City Center Loop (BUS-001) during evening peak hours.',
+    timestamp: new Date().toLocaleString(),
+    status: 'Pending',
+  },
+  {
+    busRoute: 'University Line',
+    location: 'University Road',
+    incidentType: 'Road Closure',
+    details:
+      'Road closure on University Line affecting BUS-004. Rerouting may be necessary.',
+    timestamp: new Date().toLocaleString(),
+    status: 'Resolved',
+  },
 ];

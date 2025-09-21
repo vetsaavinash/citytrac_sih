@@ -19,18 +19,20 @@ import { useMapContext } from '@/context/map-context';
 import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { mockReports } from '@/lib/data'; // Import mockReports
 
 // Dynamically import MapView to prevent SSR issues with Leaflet
 const MapView = dynamic(() => import('@/components/map-view'), { ssr: false });
 
 function PageContent() {
-  const [reports, setReports] = useState<IncidentReport[]>([]);
+  const [reports, setReports] = useState<IncidentReport[]>(mockReports);
   const { setIsMapVisible } = useMapContext();
 
   const handleAddReport = (report: IncidentReport) => {
-    const updatedReports = [...reports, report];
+    // Add the new report to the mockReports array to make it accessible to the dashboard
+    mockReports.unshift(report);
+    const updatedReports = [...mockReports];
     setReports(updatedReports);
-    // You could optionally still call the summarization action here if needed
   };
 
   const handleTabChange = (value: string) => {
