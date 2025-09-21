@@ -72,5 +72,5 @@ export default function MapView({ buses = [], view }: MapViewProps) {
     }
   }, [buses]);
 
-  return <div ref={mapRef} style={{ height: '100%', width: '100%' }} />;
+  return <div ref={mapRef} className="h-full w-full" />;
 }

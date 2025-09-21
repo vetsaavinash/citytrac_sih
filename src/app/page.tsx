@@ -62,7 +62,7 @@ function PageContent() {
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
-        className="w-full"
+        className="w-full flex flex-col"
       >
         <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto sm:h-10">
           <TabsTrigger value="live-tracking">Route Search</TabsTrigger>
@@ -70,7 +70,7 @@ function PageContent() {
           <TabsTrigger value="incident-reporting">Report Incident</TabsTrigger>
         </TabsList>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4 flex-1">
           <div
             className={
               activeTab !== 'incident-reporting'
@@ -142,7 +142,7 @@ function PageContent() {
             </TabsContent>
           </div>
           {activeTab !== 'incident-reporting' && (
-            <div className="hidden md:block md:col-span-1 rounded-lg overflow-hidden">
+            <div className="hidden md:block md:col-span-1 rounded-lg overflow-hidden h-full">
               <MapView buses={mapBuses} view={mapView} />
             </div>
           )}
