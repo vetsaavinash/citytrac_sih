@@ -1,26 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
-import type { LatLngExpression, Map } from 'leaflet';
+import { useEffect, useRef } from 'react';
+import L, { type LatLngExpression, type Map } from 'leaflet';
 import 'leaflet-defaulticon-compatibility';
 import 'leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css';
 import type { Bus } from '@/lib/data';
-
-// Custom hook to update map view
-function ChangeView({
-  center,
-  zoom,
-}: {
-  center: LatLngExpression;
-  zoom: number;
-}) {
-  const map = useMap();
-  useEffect(() => {
-    map.setView(center, zoom);
-  }, [map, center, zoom]);
-  return null;
-}
 
 type MapViewProps = {
   buses: Bus[];
@@ -31,33 +15,60 @@ type MapViewProps = {
 };
 
 export default function MapView({ buses = [], view }: MapViewProps) {
-  const [map, setMap] = useState<Map | null>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const mapInstance = useRef<Map | null>(null);
+  const markers = useRef<L.Marker[]>([]);
 
-  return (
-    <MapContainer
-      center={view.center}
-      zoom={view.zoom}
-      scrollWheelZoom={false}
-      style={{ height: '100%', width: '100%' }}
-      whenCreated={setMap}
-      placeholder={
-        <div className="h-full w-full bg-muted animate-pulse" />
+  useEffect(() => {
+    if (mapRef.current && !mapInstance.current) {
+      // Create map instance
+      mapInstance.current = L.map(mapRef.current, {
+        center: view.center,
+        zoom: view.zoom,
+        scrollWheelZoom: false,
+      });
+
+      // Add tile layer
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(mapInstance.current);
+    }
+
+    // Cleanup function to run when component unmounts
+    return () => {
+      if (mapInstance.current) {
+        mapInstance.current.remove();
+        mapInstance.current = null;
       }
-    >
-      {map && <ChangeView center={view.center} zoom={view.zoom} />}
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-      {buses.map((bus) => (
-        <Marker key={bus.id} position={[bus.location.lat, bus.location.lng]}>
-          <Popup>
-            <b>{bus.routeName}</b> (ID: {bus.id})<br />
-            Status: {bus.status} <br />
-            ETA: {bus.etaMinutes} mins
-          </Popup>
-        </Marker>
-      ))}
-    </MapContainer>
-  );
+    };
+  }, [view.center, view.zoom]); // Only re-run if center/zoom props change, which they don't after initial render.
+
+  useEffect(() => {
+    // Update map view if it changes
+    if (mapInstance.current) {
+      mapInstance.current.setView(view.center, view.zoom);
+    }
+  }, [view]);
+
+  useEffect(() => {
+    if (mapInstance.current) {
+      // Clear existing markers
+      markers.current.forEach((marker) => marker.remove());
+      markers.current = [];
+
+      // Add new markers
+      buses.forEach((bus) => {
+        const marker = L.marker([bus.location.lat, bus.location.lng]).addTo(
+          mapInstance.current!
+        );
+        marker.bindPopup(
+          `<b>${bus.routeName}</b> (ID: ${bus.id})<br />Status: ${bus.status} <br />ETA: ${bus.etaMinutes} mins`
+        );
+        markers.current.push(marker);
+      });
+    }
+  }, [buses]);
+
+  return <div ref={mapRef} style={{ height: '100%', width: '100%' }} />;
 }
