@@ -187,7 +187,7 @@ const Sidebar = React.forwardRef<
 
     if (isMobile) {
       return (
-        <Sheet open={open} onOpenChange={setOpen} {...props}>
+        <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"
