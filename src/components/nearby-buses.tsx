@@ -22,11 +22,15 @@ import {
   Loader2,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useMapContext } from '@/context/map-context';
+import { useToast } from '@/hooks/use-toast';
 
 export function NearbyBuses() {
   const [nearbyBuses, setNearbyBuses] = useState<Bus[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { setBuses, setView } = useMapContext();
+  const { toast } = useToast();
 
   const findNearbyBuses = () => {
     setIsLoading(true);
@@ -38,7 +42,12 @@ export function NearbyBuses() {
         // In a real app, you would use Geolocation API and filter buses based on distance.
         // For this demo, we'll just show a random subset of mock buses.
         const shuffled = [...mockBuses].sort(() => 0.5 - Math.random());
-        setNearbyBuses(shuffled.slice(0, 3));
+        const foundBuses = shuffled.slice(0, 3);
+        setNearbyBuses(foundBuses);
+        setBuses(foundBuses);
+        if (foundBuses.length > 0) {
+          setView(foundBuses[0].location, 13);
+        }
       } catch (e) {
         setError('Could not fetch nearby buses. Please try again.');
       } finally {
@@ -46,6 +55,25 @@ export function NearbyBuses() {
       }
     }, 1500);
   };
+
+  const handleViewOnMap = (bus: Bus) => {
+    setView(bus.location, 15);
+    setBuses([bus]);
+    toast({
+      title: 'Bus Located',
+      description: `Showing bus ${bus.id} on the map.`,
+    });
+    // Switch to the live tracking tab
+    const trackingTab = document.querySelector('button[data-state="inactive"][value="live-tracking"]') as HTMLButtonElement | null;
+    trackingTab?.click();
+    // Also need to trigger the search in live tracking to show the map
+    const searchButton = document.querySelector('#search-button') as HTMLButtonElement | null;
+    if(searchButton && searchButton.disabled) {
+      // already searched, just update map
+    }
+    
+  };
+
 
   // Fetch buses on initial component mount
   useEffect(() => {
@@ -137,7 +165,7 @@ export function NearbyBuses() {
                   </div>
                 </CardContent>
                 <CardFooter>
-                  <Button variant="secondary" className="w-full">
+                  <Button variant="secondary" className="w-full" onClick={() => handleViewOnMap(bus)}>
                     <MapPin className="mr-2 h-4 w-4" />
                     View on Map
                   </Button>

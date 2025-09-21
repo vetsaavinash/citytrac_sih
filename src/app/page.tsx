@@ -16,11 +16,13 @@ import {
 import { summarizeReportsAction } from '@/app/actions';
 import { Loader2 } from 'lucide-react';
 import type { IncidentReport } from '@/lib/types';
+import { MapProvider } from '@/context/map-context';
 
 export default function Home() {
   const [reports, setReports] = useState<IncidentReport[]>([]);
   const [summary, setSummary] = useState('');
   const [isSummarizing, setIsSummarizing] = useState(false);
+  const [activeTab, setActiveTab] = useState('live-tracking');
 
   const handleAddReport = async (report: IncidentReport) => {
     const updatedReports = [...reports, report];
@@ -43,51 +45,60 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <AppHeader />
-      <main className="flex-1 p-4 md:p-8">
-        <Tabs defaultValue="live-tracking" className="w-full max-w-6xl mx-auto">
-          <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto sm:h-10">
-            <TabsTrigger value="live-tracking">Route Search</TabsTrigger>
-            <TabsTrigger value="nearby-buses">Nearby Buses</TabsTrigger>
-            <TabsTrigger value="incident-reporting">Report Incident</TabsTrigger>
-          </TabsList>
+    <MapProvider>
+      <div className="flex flex-col min-h-screen">
+        <AppHeader />
+        <main className="flex-1 p-4 md:p-8">
+          <Tabs
+            defaultValue="live-tracking"
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="w-full max-w-6xl mx-auto"
+          >
+            <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto sm:h-10">
+              <TabsTrigger value="live-tracking">Route Search</TabsTrigger>
+              <TabsTrigger value="nearby-buses">Nearby Buses</TabsTrigger>
+              <TabsTrigger value="incident-reporting">
+                Report Incident
+              </TabsTrigger>
+            </TabsList>
 
-          <TabsContent value="live-tracking">
-            <LiveTracking />
-          </TabsContent>
+            <TabsContent value="live-tracking">
+              <LiveTracking />
+            </TabsContent>
 
-          <TabsContent value="nearby-buses">
-            <NearbyBuses />
-          </TabsContent>
+            <TabsContent value="nearby-buses">
+              <NearbyBuses />
+            </TabsContent>
 
-          <TabsContent value="incident-reporting">
-            <div className="grid gap-8 md:grid-cols-2">
-              <IncidentReporting onAddReport={handleAddReport} />
-              <Card>
-                <CardHeader>
-                  <CardTitle>Incident Summary</CardTitle>
-                  <CardDescription>
-                    An AI-powered summary of all submitted reports.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {isSummarizing ? (
-                    <div className="flex items-center justify-center h-40">
-                      <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground h-40 overflow-y-auto">
-                      {summary ||
-                        'No reports submitted yet. The summary will appear here once reports are made.'}
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-        </Tabs>
-      </main>
-    </div>
+            <TabsContent value="incident-reporting">
+              <div className="grid gap-8 md:grid-cols-2">
+                <IncidentReporting onAddReport={handleAddReport} />
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Incident Summary</CardTitle>
+                    <CardDescription>
+                      An AI-powered summary of all submitted reports.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {isSummarizing ? (
+                      <div className="flex items-center justify-center h-40">
+                        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground h-40 overflow-y-auto">
+                        {summary ||
+                          'No reports submitted yet. The summary will appear here once reports are made.'}
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </main>
+      </div>
+    </MapProvider>
   );
 }

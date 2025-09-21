@@ -23,45 +23,22 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import dynamic from 'next/dynamic';
+import type { Bus as BusType } from '@/lib/data';
+import { mockBuses } from '@/lib/data';
+import { useMapContext } from '@/context/map-context';
 
-const MapPlaceholder = () => {
-  const mapImage = PlaceHolderImages.find((img) => img.id === 'map-background');
-
-  return (
-    <div className="relative w-full aspect-[16/9] bg-muted rounded-lg overflow-hidden mt-6">
-      <Image
-        src={mapImage?.imageUrl || 'https://picsum.photos/seed/citymap/1200/800'}
-        alt={mapImage?.description || 'City map'}
-        fill
-        className="object-cover"
-        data-ai-hint={mapImage?.imageHint || 'city map'}
-      />
-      <div className="absolute inset-0 flex items-center justify-center">
-        {/* Example buses */}
-        <div className="absolute top-[20%] left-[30%]">
-          <Bus className="h-8 w-8 text-white bg-primary p-1 rounded-full shadow-lg animate-pulse" />
-        </div>
-        <div className="absolute top-[50%] left-[60%]">
-          <Bus className="h-8 w-8 text-white bg-primary p-1 rounded-full shadow-lg" />
-        </div>
-        <div className="absolute top-[70%] left-[40%]">
-          <Bus className="h-8 w-8 text-white bg-destructive p-1 rounded-full shadow-lg" />
-        </div>
-      </div>
-      <div className="absolute bottom-4 right-4 bg-background/80 p-2 rounded-md shadow-lg text-xs">
-        <p>Map is for demonstration purposes only.</p>
-      </div>
-    </div>
-  );
-};
+const MapView = dynamic(() => import('@/components/map-view'), {
+  ssr: false,
+  loading: () => <div className="h-96 w-full bg-muted animate-pulse" />,
+});
 
 export function LiveTracking() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  const { setBuses, setView } = useMapContext();
 
   const [suggestions, setSuggestions] =
     useState<GenerateBusRouteSuggestionsOutput | null>(null);
@@ -72,8 +49,16 @@ export function LiveTracking() {
     if (!from || !to) return;
     setIsSearching(true);
     setTimeout(() => {
+      // In a real app, you would filter buses based on the route.
+      const routeBuses = mockBuses.filter((bus) =>
+        bus.routeName.toLowerCase().includes(from.toLowerCase()) || bus.routeName.toLowerCase().includes(to.toLowerCase())
+      );
+      setBuses(routeBuses.length > 0 ? routeBuses : mockBuses.slice(0, 3));
       setShowMap(true);
       setIsSearching(false);
+      if (routeBuses.length > 0) {
+        setView(routeBuses[0].location, 13);
+      }
     }, 1500);
   };
 
@@ -159,7 +144,9 @@ export function LiveTracking() {
                   Showing available buses for your route
                 </p>
               </div>
-              <MapPlaceholder />
+              <div className="relative w-full aspect-video bg-muted rounded-lg overflow-hidden mt-6">
+                <MapView />
+              </div>
             </div>
           )}
         </CardContent>
