@@ -6,13 +6,12 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Search, Loader2, Lightbulb, Map, ChevronDown } from 'lucide-react';
+import { Search, Loader2, Lightbulb, Map } from 'lucide-react';
 import { suggestRoutesAction } from '@/app/actions';
 import type { GenerateBusRouteSuggestionsOutput } from '@/ai/flows/generate-bus-route-suggestions';
 import {
@@ -105,137 +104,143 @@ export function LiveTracking() {
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle>Route Search</CardTitle>
-          <CardDescription>
-            Find buses by searching for your start and end points.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 items-end">
-            <div className="space-y-2">
-              <Label htmlFor="from">From</Label>
-              <Input
-                id="from"
-                placeholder="e.g., Kakinada"
-                value={from}
-                onChange={(e) => setFrom(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="to">To</Label>
-              <Input
-                id="to"
-                placeholder="e.g., Rajahmundry"
-                value={to}
-                onChange={(e) => setTo(e.target.value)}
-              />
-            </div>
-            <div className="flex gap-2 flex-col sm:flex-row">
-              <Button
-                onClick={handleSearch}
-                disabled={isSearching || !from || !to}
-                className="w-full"
-              >
-                {isSearching ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Search className="mr-2 h-4 w-4" />
-                )}
-                Search
-              </Button>
-              <Button
-                variant="outline"
-                onClick={handleGetSuggestions}
-                disabled={isSuggesting || !from || !to}
-                className="w-full"
-              >
-                {isSuggesting ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Lightbulb className="mr-2 h-4 w-4" />
-                )}
-                Suggestions
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {searchResults.length > 0 && (
-        <Card className="mt-6">
+      <div className="space-y-6">
+        <Card>
           <CardHeader>
-            <CardTitle>Search Results</CardTitle>
+            <CardTitle>Route Search</CardTitle>
             <CardDescription>
-              Buses available for your selected route.
+              Find buses by searching for your start and end points.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Accordion type="single" collapsible className="w-full space-y-4">
-              {searchResults.map((bus) => (
-                <AccordionItem
-                  value={bus.id}
-                  key={bus.id}
-                  className="border rounded-lg"
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 items-end">
+              <div className="space-y-2">
+                <Label htmlFor="from">From</Label>
+                <Input
+                  id="from"
+                  placeholder="e.g., Kakinada"
+                  value={from}
+                  onChange={(e) => setFrom(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="to">To</Label>
+                <Input
+                  id="to"
+                  placeholder="e.g., Rajahmundry"
+                  value={to}
+                  onChange={(e) => setTo(e.target.value)}
+                />
+              </div>
+              <div className="flex gap-2 flex-col sm:flex-row">
+                <Button
+                  onClick={handleSearch}
+                  disabled={isSearching || !from || !to}
+                  className="w-full"
                 >
-                  <AccordionTrigger className="p-4 hover:no-underline">
-                    <div className="w-full">
-                      <div className="flex items-center justify-between">
-                        <p className="font-bold">{bus.routeName}</p>
-                        <p className="text-sm text-muted-foreground">
-                          Bus ID: {bus.id}
-                        </p>
-                      </div>
-                      <div className="flex items-center justify-between text-sm text-muted-foreground mt-1">
-                        <p>Status: {bus.status}</p>
-                        <p>ETA: {bus.etaMinutes} minutes</p>
-                      </div>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="p-4 pt-0">
-                    <div className="space-y-4">
-                      <div>
-                        <h4 className="font-semibold mb-2">Stops:</h4>
-                        <ol className="relative border-l border-gray-200 dark:border-gray-700 ml-2">
-                          {bus.stops.map((stop, index) => (
-                            <li key={index} className="mb-4 ml-4">
-                              <div
-                                className={cn(
-                                  'absolute w-3 h-3 bg-gray-200 rounded-full mt-1.5 -left-1.5 border border-white dark:border-gray-900 dark:bg-gray-700',
-                                  bus.nextStop === stop && 'bg-primary'
-                                )}
-                              ></div>
-                              <p
-                                className={cn(
-                                  'text-sm',
-                                  bus.nextStop === stop &&
-                                    'font-bold text-primary'
-                                )}
-                              >
-                                {stop}
-                                {bus.nextStop === stop && ' (Next Stop)'}
-                              </p>
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                      <Button
-                        variant="secondary"
-                        className="w-full"
-                        onClick={() => handleViewOnMap(bus)}
-                      >
-                        <Map className="mr-2 h-4 w-4" />
-                        Show on Map
-                      </Button>
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+                  {isSearching ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Search className="mr-2 h-4 w-4" />
+                  )}
+                  Search
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleGetSuggestions}
+                  disabled={isSuggesting || !from || !to}
+                  className="w-full"
+                >
+                  {isSuggesting ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Lightbulb className="mr-2 h-4 w-4" />
+                  )}
+                  Suggestions
+                </Button>
+              </div>
+            </div>
           </CardContent>
         </Card>
-      )}
+
+        {searchResults.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Search Results</CardTitle>
+              <CardDescription>
+                Buses available for your selected route.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Accordion
+                type="single"
+                collapsible
+                className="w-full space-y-4"
+              >
+                {searchResults.map((bus) => (
+                  <AccordionItem
+                    value={bus.id}
+                    key={bus.id}
+                    className="border rounded-lg"
+                  >
+                    <AccordionTrigger className="p-4 hover:no-underline">
+                      <div className="w-full">
+                        <div className="flex items-center justify-between">
+                          <p className="font-bold">{bus.routeName}</p>
+                          <p className="text-sm text-muted-foreground">
+                            Bus ID: {bus.id}
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between text-sm text-muted-foreground mt-1">
+                          <p>Status: {bus.status}</p>
+                          <p>ETA: {bus.etaMinutes} minutes</p>
+                        </div>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="p-4 pt-0">
+                      <div className="space-y-4">
+                        <div>
+                          <h4 className="font-semibold mb-2">Stops:</h4>
+                          <ol className="relative border-l border-gray-200 dark:border-gray-700 ml-2">
+                            {bus.stops.map((stop, index) => (
+                              <li key={index} className="mb-4 ml-4">
+                                <div
+                                  className={cn(
+                                    'absolute w-3 h-3 bg-gray-200 rounded-full mt-1.5 -left-1.5 border border-white dark:border-gray-900 dark:bg-gray-700',
+                                    bus.nextStop === stop && 'bg-primary'
+                                  )}
+                                ></div>
+                                <p
+                                  className={cn(
+                                    'text-sm',
+                                    bus.nextStop === stop &&
+                                      'font-bold text-primary'
+                                  )}
+                                >
+                                  {stop}
+                                  {bus.nextStop === stop && ' (Next Stop)'}
+                                </p>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                        <Button
+                          variant="secondary"
+                          className="w-full"
+                          onClick={() => handleViewOnMap(bus)}
+                        >
+                          <Map className="mr-2 h-4 w-4" />
+                          Show on Map
+                        </Button>
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </CardContent>
+          </Card>
+        )}
+      </div>
 
       <AlertDialog open={showSuggestions} onOpenChange={setShowSuggestions}>
         <AlertDialogContent>

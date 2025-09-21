@@ -25,7 +25,7 @@ const MapView = dynamic(() => import('@/components/map-view'), { ssr: false });
 
 function PageContent() {
   const [reports, setReports] = useState<IncidentReport[]>(mockReports);
-  const { setIsMapVisible } = useMapContext();
+  const { isMapVisible, setIsMapVisible } = useMapContext();
 
   const handleAddReport = (report: IncidentReport) => {
     // Add the new report to the mockReports array to make it accessible to the dashboard
@@ -73,11 +73,57 @@ function PageContent() {
         </TabsList>
 
         <TabsContent value="live-tracking">
-          <LiveTracking />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+             <div className="lg:col-span-2">
+              <LiveTracking />
+             </div>
+             <div
+                className={cn(
+                  'relative transition-all duration-500 ease-in-out lg:col-span-1',
+                   isMapVisible ? 'h-[50vh] md:h-full w-full' : 'h-0 w-0'
+                )}
+              >
+                <div
+                  className={cn(
+                    'h-full w-full transition-opacity duration-500 ease-in-out',
+                    isMapVisible ? 'opacity-100' : 'opacity-0'
+                  )}
+                >
+                  <Card className="h-full w-full">
+                    <CardContent className="h-full w-full p-0">
+                      <MapView />
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+          </div>
         </TabsContent>
 
         <TabsContent value="nearby-buses">
-          <NearbyBuses />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2">
+              <NearbyBuses />
+            </div>
+            <div
+              className={cn(
+                'relative transition-all duration-500 ease-in-out lg:col-span-1',
+                isMapVisible ? 'h-[50vh] md:h-full w-full' : 'h-0 w-0'
+              )}
+            >
+              <div
+                className={cn(
+                  'h-full w-full transition-opacity duration-500 ease-in-out',
+                  isMapVisible ? 'opacity-100' : 'opacity-0'
+                )}
+              >
+                <Card className="h-full w-full">
+                  <CardContent className="h-full w-full p-0">
+                    <MapView />
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
         </TabsContent>
 
         <TabsContent value="incident-reporting">
@@ -135,30 +181,10 @@ function PageContent() {
 }
 
 export default function Home() {
-  const { isMapVisible } = useMapContext();
   return (
-    <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
-      <div className="md:flex-1 w-full overflow-y-auto">
+    <div className="flex flex-col flex-1 overflow-hidden">
+      <div className="w-full overflow-y-auto">
         <PageContent />
-      </div>
-      <div
-        className={cn(
-          'relative transition-all duration-500 ease-in-out',
-          isMapVisible ? 'h-[50vh] md:h-full w-full md:w-[40%]' : 'h-0 w-0'
-        )}
-      >
-        <div
-          className={cn(
-            'h-full w-full p-4 md:p-8 transition-opacity duration-500 ease-in-out',
-            isMapVisible ? 'opacity-100' : 'opacity-0'
-          )}
-        >
-          <Card className="h-full w-full">
-            <CardContent className="h-full w-full p-0">
-              <MapView />
-            </CardContent>
-          </Card>
-        </div>
       </div>
     </div>
   );
