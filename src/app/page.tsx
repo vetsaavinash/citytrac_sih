@@ -14,23 +14,14 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { summarizeReportsAction } from '@/app/actions';
-import { Loader2, Map } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import type { IncidentReport } from '@/lib/types';
-import { MapProvider, useMapContext } from '@/context/map-context';
-import dynamic from 'next/dynamic';
-import { cn } from '@/lib/utils';
 
-const MapView = dynamic(() => import('@/components/map-view'), {
-  ssr: false,
-  loading: () => <div className="h-96 w-full bg-muted animate-pulse" />,
-});
-
-function PageContent() {
+export default function Home() {
   const [reports, setReports] = useState<IncidentReport[]>([]);
   const [summary, setSummary] = useState('');
   const [isSummarizing, setIsSummarizing] = useState(false);
   const [activeTab, setActiveTab] = useState('live-tracking');
-  const { isMapVisible } = useMapContext();
 
   const handleAddReport = async (report: IncidentReport) => {
     const updatedReports = [...reports, report];
@@ -44,9 +35,8 @@ function PageContent() {
       );
       const result = await summarizeReportsAction(reportTexts);
       setSummary(result);
-    } catch (error) {
+    } catch (error) => {
       console.error('Failed to summarize reports:', error);
-      // Optionally, show a toast notification here
     } finally {
       setIsSummarizing(false);
     }
@@ -106,36 +96,7 @@ function PageContent() {
             </div>
           </TabsContent>
         </Tabs>
-
-        <div
-          className={cn(
-            'w-full max-w-6xl mx-auto mt-6 transition-all duration-500 ease-in-out',
-            isMapVisible
-              ? 'opacity-100 max-h-[1000px]'
-              : 'opacity-0 max-h-0 overflow-hidden'
-          )}
-        >
-          <Card>
-            <CardContent className="p-0">
-              <div className="flex items-center gap-2 p-3 bg-blue-50 border-b border-blue-200 text-blue-800 rounded-t-lg dark:bg-blue-900/20 dark:text-blue-200 dark:border-blue-800">
-                <Map className="h-5 w-5" />
-                <p className="text-sm font-medium">Live Bus Locations</p>
-              </div>
-              <div className="relative w-full aspect-video bg-muted">
-                <MapView />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
       </main>
     </div>
-  );
-}
-
-export default function Home() {
-  return (
-    <MapProvider>
-      <PageContent />
-    </MapProvider>
   );
 }

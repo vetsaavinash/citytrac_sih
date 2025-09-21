@@ -24,13 +24,15 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { mockBuses } from '@/lib/data';
-import { useMapContext } from '@/context/map-context';
+import type { Bus } from '@/lib/data';
+import { useToast } from '@/hooks/use-toast';
 
 export function LiveTracking() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [isSearching, setIsSearching] = useState(false);
-  const { setBuses, setView, setIsMapVisible } = useMapContext();
+  const [searchResults, setSearchResults] = useState<Bus[]>([]);
+  const { toast } = useToast();
 
   const [suggestions, setSuggestions] =
     useState<GenerateBusRouteSuggestionsOutput | null>(null);
@@ -40,18 +42,18 @@ export function LiveTracking() {
   const handleSearch = () => {
     if (!from || !to) return;
     setIsSearching(true);
+    setSearchResults([]);
     setTimeout(() => {
       // In a real app, you would filter buses based on the route.
       // For this demo, we'll just show a random subset of mock buses.
       const shuffled = [...mockBuses].sort(() => 0.5 - Math.random());
       const busesToShow = shuffled.slice(0, 5);
-      
-      setBuses(busesToShow);
-      setIsMapVisible(true);
-      if (busesToShow.length > 0) {
-        setView(busesToShow[0].location, 13);
-      }
+      setSearchResults(busesToShow);
       setIsSearching(false);
+      toast({
+        title: 'Search Complete',
+        description: `Found ${busesToShow.length} buses for your route.`,
+      });
     }, 1500);
   };
 
@@ -131,6 +133,32 @@ export function LiveTracking() {
           </div>
         </CardContent>
       </Card>
+
+      {searchResults.length > 0 && (
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle>Search Results</CardTitle>
+            <CardDescription>Buses available for your selected route.</CardDescription>
+          </CardHeader>
+          <CardContent>
+             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+               {searchResults.map((bus) => (
+                 <Card key={bus.id}>
+                   <CardHeader>
+                     <CardTitle>{bus.routeName}</CardTitle>
+                     <CardDescription>Bus ID: {bus.id}</CardDescription>
+                   </CardHeader>
+                   <CardContent>
+                      <p>Status: {bus.status}</p>
+                      <p>Next Stop: {bus.nextStop}</p>
+                      <p>ETA: {bus.etaMinutes} minutes</p>
+                   </CardContent>
+                 </Card>
+               ))}
+             </div>
+          </CardContent>
+        </Card>
+      )}
 
       <AlertDialog open={showSuggestions} onOpenChange={setShowSuggestions}>
         <AlertDialogContent>

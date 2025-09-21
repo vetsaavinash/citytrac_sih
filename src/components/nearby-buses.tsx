@@ -13,7 +13,6 @@ import {
 import { mockBuses } from '@/lib/data';
 import type { Bus } from '@/lib/data';
 import {
-  MapPin,
   LocateFixed,
   Clock,
   Route,
@@ -22,30 +21,23 @@ import {
   Loader2,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { useMapContext } from '@/context/map-context';
 import { useToast } from '@/hooks/use-toast';
 
 export function NearbyBuses() {
   const [nearbyBuses, setNearbyBuses] = useState<Bus[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { setBuses, setView, setIsMapVisible } = useMapContext();
   const { toast } = useToast();
 
   const findNearbyBuses = () => {
     setIsLoading(true);
     setError(null);
     setNearbyBuses([]);
-    // Simulate fetching user location and then finding buses
     setTimeout(() => {
       try {
-        // In a real app, you would use Geolocation API and filter buses based on distance.
-        // For this demo, we'll just show a random subset of mock buses.
         const shuffled = [...mockBuses].sort(() => 0.5 - Math.random());
         const foundBuses = shuffled.slice(0, 3);
         setNearbyBuses(foundBuses);
-        // We set all found buses on the map, but we don't show the map until the user clicks a specific bus.
-        setBuses(foundBuses);
       } catch (e) {
         setError('Could not fetch nearby buses. Please try again.');
       } finally {
@@ -54,23 +46,8 @@ export function NearbyBuses() {
     }, 1500);
   };
 
-  const handleViewOnMap = (bus: Bus) => {
-    setView(bus.location, 15);
-    setBuses([bus]); // Only show the selected bus on the map
-    setIsMapVisible(true);
-    toast({
-      title: 'Bus Located',
-      description: `Showing bus ${bus.id} on the map.`,
-    });
-    // Switch to the live tracking tab
-    document.getElementById('tabs-trigger-live-tracking')?.click();
-  };
-
-
-  // Fetch buses on initial component mount
   useEffect(() => {
     findNearbyBuses();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const getStatusVariant = (
@@ -158,9 +135,8 @@ export function NearbyBuses() {
                   </div>
                 </CardContent>
                 <CardFooter>
-                  <Button variant="secondary" className="w-full" onClick={() => handleViewOnMap(bus)}>
-                    <MapPin className="mr-2 h-4 w-4" />
-                    View on Map
+                   <Button variant="secondary" className="w-full" onClick={() => toast({ title: 'Feature coming soon!', description: 'Live bus location will be shown here.' })}>
+                    Show Details
                   </Button>
                 </CardFooter>
               </Card>
