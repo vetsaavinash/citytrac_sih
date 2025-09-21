@@ -38,6 +38,9 @@ export function MapProvider({ children }: { children: ReactNode }) {
 
   const setView = (center: LatLngExpression, zoom: number) => {
     setMapView({ center, zoom });
+    if (mapInstance) {
+      mapInstance.setView(center, zoom);
+    }
   };
 
   return (

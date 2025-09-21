@@ -27,15 +27,15 @@ const busIcon = icon({
 function MapController() {
   const map = useMap();
   const { mapView, isMapVisible } = useMapContext();
-  
+
   useEffect(() => {
-    if (isMapVisible) {
+    if (isMapVisible && map) {
       map.setView(mapView.center, mapView.zoom);
       // Invalidate map size to fix rendering issues when container appears
       setTimeout(() => map.invalidateSize(), 200);
     }
   }, [map, mapView, isMapVisible]);
-  
+
   return null;
 }
 
@@ -48,7 +48,7 @@ export default function MapView() {
       zoom={13}
       scrollWheelZoom={true}
       className="h-full w-full"
-      whenCreated={setMapInstance}
+      ref={setMapInstance}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -56,7 +56,11 @@ export default function MapView() {
       />
       <MapController />
       {buses.map((bus) => (
-        <Marker key={bus.id} position={[bus.location.lat, bus.location.lng]} icon={busIcon}>
+        <Marker
+          key={bus.id}
+          position={[bus.location.lat, bus.location.lng]}
+          icon={busIcon}
+        >
           <Popup>
             <b>{bus.routeName}</b> (ID: {bus.id})<br />
             Status: {bus.status}
