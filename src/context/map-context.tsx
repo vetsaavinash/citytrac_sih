@@ -9,7 +9,6 @@ import {
   ReactNode,
   Dispatch,
   SetStateAction,
-  useEffect,
 } from 'react';
 
 interface MapContextType {
@@ -43,13 +42,6 @@ export function MapProvider({ children }: { children: ReactNode }) {
       mapInstance.setView(center, zoom);
     }
   };
-
-  useEffect(() => {
-    if (mapInstance) {
-      // Set the initial view of the map when the instance is ready
-      mapInstance.setView(mapView.center, mapView.zoom);
-    }
-  }, [mapInstance]); // Only run when mapInstance is set
 
   return (
     <MapContext.Provider

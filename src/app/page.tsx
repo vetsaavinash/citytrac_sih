@@ -115,28 +115,31 @@ export default function Home() {
     <div className="flex flex-col h-screen">
       <AppHeader />
       <div className="flex flex-1 overflow-hidden">
-        <PageContent />
+        <div className="flex-1 overflow-y-auto">
+          <PageContent />
+        </div>
         <div
           className={cn(
             'w-0 md:w-[40%] transition-all duration-500 ease-in-out',
-            { 'w-full md:w-[40%]': isMapVisible, 'w-0': !isMapVisible }
+            {
+              'w-full p-4 md:p-8': isMapVisible,
+              'w-0 p-0': !isMapVisible,
+            }
           )}
         >
-          <div className="h-full w-full p-4 md:p-8">
-            <Card
-              className={cn(
-                'h-full w-full transition-opacity duration-500 ease-in-out',
-                {
-                  'opacity-100': isMapVisible,
-                  'opacity-0': !isMapVisible,
-                }
-              )}
-            >
-              <CardContent className="h-full w-full p-0">
-                {isMapVisible && <MapView />}
-              </CardContent>
-            </Card>
-          </div>
+          <Card
+            className={cn(
+              'h-full w-full transition-opacity duration-500 ease-in-out',
+              {
+                'opacity-100': isMapVisible,
+                'opacity-0': !isMapVisible,
+              }
+            )}
+          >
+            <CardContent className="h-full w-full p-0">
+              <MapView />
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

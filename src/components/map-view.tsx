@@ -8,10 +8,10 @@ import {
   useMap,
 } from 'react-leaflet';
 import { useMapContext } from '@/context/map-context';
-import { icon } from 'leaflet';
+import { icon, type Map as LeafletMap } from 'leaflet';
 import { Bus } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 const BusIcon = () => (
   <div className="bg-primary p-1 rounded-full shadow-lg">
@@ -29,18 +29,33 @@ function MapController() {
   const { mapView, isMapVisible } = useMapContext();
 
   useEffect(() => {
-    if (isMapVisible && map) {
+    if (map) {
       map.setView(mapView.center, mapView.zoom);
-      // Invalidate map size to fix rendering issues when container appears
-      setTimeout(() => map.invalidateSize(), 200);
     }
-  }, [map, mapView, isMapVisible]);
+  }, [map, mapView]);
+
+  useEffect(() => {
+    if (isMapVisible && map) {
+      // Invalidate map size to fix rendering issues when container visibility changes
+      setTimeout(() => {
+        map.invalidateSize();
+      }, 500); // Duration should match the transition duration
+    }
+  }, [isMapVisible, map]);
 
   return null;
 }
 
 export default function MapView() {
   const { buses, setMapInstance } = useMapContext();
+  const mapRef = useRef<LeafletMap | null>(null);
+
+  const setMapRef = (map: LeafletMap | null) => {
+    if (map) {
+      mapRef.current = map;
+      setMapInstance(map);
+    }
+  };
 
   return (
     <MapContainer
@@ -48,7 +63,7 @@ export default function MapView() {
       zoom={13}
       scrollWheelZoom={true}
       className="h-full w-full"
-      whenCreated={setMapInstance}
+      whenCreated={setMapRef}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
