@@ -57,7 +57,7 @@ function PageContent() {
   };
 
   return (
-    <main className="flex-1 p-4 md:p-8">
+    <div className="flex-1 overflow-y-auto p-4 md:p-8">
       <Tabs
         defaultValue="live-tracking"
         onValueChange={handleTabChange}
@@ -105,35 +105,35 @@ function PageContent() {
           </div>
         </TabsContent>
       </Tabs>
-    </main>
+    </div>
   );
 }
 
 export default function Home() {
   const { isMapVisible } = useMapContext();
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-screen bg-background">
       <AppHeader />
       <div className="flex flex-1 overflow-hidden">
-        <div className="flex-1 overflow-y-auto">
-          <PageContent />
-        </div>
+        <PageContent />
         <div
           className={cn(
-            'transition-all duration-500 ease-in-out md:w-[40%]',
-            isMapVisible ? 'w-full p-4 md:p-8' : 'w-0 p-0'
+            'relative transition-all duration-500 ease-in-out',
+            isMapVisible ? 'w-full md:w-[40%]' : 'w-0'
           )}
         >
-          <Card
+          <div
             className={cn(
-              'h-full w-full transition-opacity duration-500 ease-in-out',
+              'h-full w-full p-4 md:p-8 transition-opacity duration-500 ease-in-out',
               isMapVisible ? 'opacity-100' : 'opacity-0'
             )}
           >
-            <CardContent className="h-full w-full p-0">
-              {isMapVisible && <MapView />}
-            </CardContent>
-          </Card>
+            <Card className="h-full w-full">
+              <CardContent className="h-full w-full p-0">
+                <MapView />
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </div>

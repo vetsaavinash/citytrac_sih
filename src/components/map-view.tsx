@@ -36,10 +36,11 @@ function MapController() {
 
   useEffect(() => {
     if (isMapVisible && map) {
-      // Invalidate map size to fix rendering issues when container visibility changes
-      setTimeout(() => {
+      // Invalidate map size to fix rendering issues when container resizes
+      const timer = setTimeout(() => {
         map.invalidateSize();
-      }, 500); // Duration should match the transition duration
+      }, 500); // Should match the transition duration
+      return () => clearTimeout(timer);
     }
   }, [isMapVisible, map]);
 
@@ -49,6 +50,11 @@ function MapController() {
 export default function MapView() {
   const { buses, setMapInstance } = useMapContext();
   const mapRef = useRef<LeafletMap | null>(null);
+
+  // This ensures the MapContainer is only rendered on the client
+  if (typeof window === 'undefined') {
+    return null;
+  }
 
   return (
     <MapContainer
