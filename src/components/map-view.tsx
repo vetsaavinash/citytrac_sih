@@ -12,14 +12,30 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { useEffect, useRef } from 'react';
 
 const BusIcon = () => (
-  <div className="bg-primary p-1 rounded-full shadow-lg">
-    <Bus className="h-5 w-5 text-primary-foreground" />
-  </div>
+  <svg
+    width="32"
+    height="44"
+    viewBox="0 0 32 44"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M16 0C7.163 0 0 7.163 0 16C0 24.837 16 44 16 44C16 44 32 24.837 32 16C32 7.163 24.837 0 16 0Z"
+      fill="hsl(var(--primary))"
+    />
+    <circle cx="16" cy="16" r="12" fill="hsl(var(--primary-foreground))" />
+    <g transform="translate(8, 8)">
+      <Bus className="h-8 w-8 text-primary" strokeWidth="1.5" />
+    </g>
+  </svg>
 );
+
 
 const busIcon = icon({
   iconUrl: `data:image/svg+xml;base64,${btoa(renderToStaticMarkup(<BusIcon />))}`,
-  iconSize: [24, 24],
+  iconSize: [32, 44],
+  iconAnchor: [16, 44], // Point of the icon which will correspond to marker's location
+  popupAnchor: [0, -44] // Point from which the popup should open relative to the iconAnchor
 });
 
 export default function MapView() {
