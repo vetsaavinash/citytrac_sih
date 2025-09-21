@@ -19,10 +19,12 @@ import { mockBuses, mockReports } from '@/lib/data';
 import type { Bus } from '@/lib/data';
 import dynamic from 'next/dynamic';
 import { LatLngExpression } from 'leaflet';
+import { Skeleton } from '@/components/ui/skeleton';
 
 // Dynamically import the MapView component to avoid SSR issues with Leaflet
 const MapView = dynamic(() => import('@/components/map-view'), {
   ssr: false,
+  loading: () => <Skeleton className="h-full w-full" />,
 });
 
 function PageContent() {
@@ -68,13 +70,7 @@ function PageContent() {
           <TabsTrigger value="incident-reporting">Report Incident</TabsTrigger>
         </TabsList>
 
-        <div
-          className={
-            activeTab !== 'incident-reporting'
-              ? 'grid grid-cols-1 md:grid-cols-2 gap-8 mt-4'
-              : ''
-          }
-        >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4">
           <div
             className={
               activeTab !== 'incident-reporting'
