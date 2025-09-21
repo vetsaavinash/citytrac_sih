@@ -4,16 +4,16 @@ import {
   SidebarProvider,
   Sidebar,
   SidebarHeader,
-  SidebarTrigger,
   SidebarContent,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
   SidebarInset,
+  SidebarRail,
 } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
-import { Bus, LayoutGrid } from "lucide-react";
+import { Bus, LayoutGrid, BarChart3 } from "lucide-react";
 import Link from "next/link";
 import { AppHeader } from "./app-header";
 
@@ -21,8 +21,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={false}>
       <Sidebar>
+        <SidebarRail />
         <SidebarHeader>
           <div className="flex items-center gap-3">
             <div className="bg-primary p-2 rounded-md">
@@ -54,7 +55,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 tooltip={{ children: "Dashboard" }}
               >
                 <Link href="/dashboard">
-                  <LayoutGrid />
+                  <BarChart3 />
                   <span>Dashboard</span>
                 </Link>
               </SidebarMenuButton>
