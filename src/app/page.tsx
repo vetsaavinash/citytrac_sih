@@ -29,6 +29,7 @@ export default function Home() {
   const [focusedBus, setFocusedBus] = useState<Bus | null>(null);
   const [mockReports, setMockReports] =
     useState<IncidentReport[]>(initialReports);
+  const [activeTab, setActiveTab] = useState('live-tracking');
 
   const handleAddReport = (report: IncidentReport) => {
     setMockReports((prevReports) => [report, ...prevReports]);
@@ -49,8 +50,18 @@ export default function Home() {
 
   return (
     <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 p-4">
-      <div className="lg:col-span-1 h-full">
-        <Tabs defaultValue="live-tracking" className="h-full flex flex-col">
+      <div
+        className={
+          activeTab === 'reporting'
+            ? 'lg:col-span-2 h-full'
+            : 'lg:col-span-1 h-full'
+        }
+      >
+        <Tabs
+          defaultValue="live-tracking"
+          className="h-full flex flex-col"
+          onValueChange={setActiveTab}
+        >
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="live-tracking">
               <Map className="w-4 h-4 mr-2" />
@@ -78,16 +89,20 @@ export default function Home() {
                 onShowBusOnMap={handleShowBusOnMap}
               />
             </TabsContent>
-            <TabsContent value="reporting" className="space-y-4">
-              <IncidentReporting onAddReport={handleAddReport} />
-              <SubmittedReports reports={mockReports} />
+            <TabsContent value="reporting">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <IncidentReporting onAddReport={handleAddReport} />
+                <SubmittedReports reports={mockReports} />
+              </div>
             </TabsContent>
           </ScrollArea>
         </Tabs>
       </div>
-      <div className="lg:col-span-1 rounded-lg overflow-hidden h-[calc(100vh-5rem)] md:h-auto">
-        <MapView buses={buses} view={view} focusedBus={focusedBus} />
-      </div>
+      {activeTab !== 'reporting' && (
+        <div className="lg:col-span-1 rounded-lg overflow-hidden h-[calc(100vh-5rem)] md:h-auto">
+          <MapView buses={buses} view={view} focusedBus={focusedBus} />
+        </div>
+      )}
     </div>
   );
 }
