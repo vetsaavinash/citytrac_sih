@@ -1,4 +1,6 @@
-import { Bus } from 'lucide-react';
+import { Bus, BarChart } from 'lucide-react';
+import { Button } from './ui/button';
+import Link from 'next/link';
 
 export function AppHeader() {
   return (
@@ -12,6 +14,14 @@ export function AppHeader() {
             <h1 className="text-2xl font-bold text-foreground font-headline">
               CityTrak
             </h1>
+          </div>
+          <div className="flex items-center">
+            <Button asChild variant="ghost" size="icon">
+              <Link href="/dashboard">
+                <BarChart className="h-5 w-5" />
+                <span className="sr-only">Dashboard</span>
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
