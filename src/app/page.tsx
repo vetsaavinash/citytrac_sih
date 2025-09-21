@@ -26,6 +26,7 @@ const MapView = dynamic(() => import('@/components/map-view'), { ssr: false });
 function PageContent() {
   const [reports, setReports] = useState<IncidentReport[]>(mockReports);
   const { isMapVisible, setIsMapVisible } = useMapContext();
+  const [activeTab, setActiveTab] = useState('live-tracking');
 
   const handleAddReport = (report: IncidentReport) => {
     // Add the new report to the mockReports array to make it accessible to the dashboard
@@ -35,6 +36,7 @@ function PageContent() {
   };
 
   const handleTabChange = (value: string) => {
+    setActiveTab(value);
     if (value === 'live-tracking' || value === 'nearby-buses') {
       setIsMapVisible(true);
     } else {
@@ -56,6 +58,8 @@ function PageContent() {
         return 'secondary';
     }
   };
+
+  const showMap = activeTab === 'live-tracking' || activeTab === 'nearby-buses';
 
   return (
     <div className="flex-1 overflow-y-auto p-4 md:p-8">
@@ -89,11 +93,13 @@ function PageContent() {
                     isMapVisible ? 'opacity-100' : 'opacity-0'
                   )}
                 >
-                  <Card className="h-full w-full">
-                    <CardContent className="h-full w-full p-0">
-                      <MapView />
-                    </CardContent>
-                  </Card>
+                  {showMap && (
+                    <Card className="h-full w-full">
+                      <CardContent className="h-full w-full p-0">
+                        <MapView />
+                      </CardContent>
+                    </Card>
+                  )}
                 </div>
               </div>
           </div>
@@ -116,11 +122,13 @@ function PageContent() {
                   isMapVisible ? 'opacity-100' : 'opacity-0'
                 )}
               >
-                <Card className="h-full w-full">
-                  <CardContent className="h-full w-full p-0">
-                    <MapView />
-                  </CardContent>
-                </Card>
+                {showMap && (
+                  <Card className="h-full w-full">
+                    <CardContent className="h-full w-full p-0">
+                      <MapView />
+                    </CardContent>
+                  </Card>
+                )}
               </div>
             </div>
           </div>

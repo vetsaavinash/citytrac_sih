@@ -39,17 +39,17 @@ const busIcon = icon({
 });
 
 export default function MapView() {
-  const { buses, mapInstance, setMapInstance, mapView, isMapVisible } =
+  const { buses, setMapInstance, mapView, isMapVisible } =
     useMapContext();
   const mapRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<LeafletMap | null>(null);
 
   // This useEffect now correctly handles initialization and cleanup
   useEffect(() => {
-    let map: LeafletMap | null = null;
-    if (mapRef.current && !mapInstance) {
-      map = new LeafletMap(mapRef.current, {
-        center: [30.7333, 76.7794],
-        zoom: 13,
+    if (mapRef.current && !mapInstanceRef.current) {
+      const map = new LeafletMap(mapRef.current, {
+        center: mapView.center,
+        zoom: mapView.zoom,
         scrollWheelZoom: false, // Disable scroll wheel zoom by default
       });
 
@@ -58,13 +58,15 @@ export default function MapView() {
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map);
 
+      mapInstanceRef.current = map;
       setMapInstance(map);
     }
 
     // Crucial cleanup function
     return () => {
-      if (map) {
-        map.remove();
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
         setMapInstance(null);
       }
     };
@@ -73,11 +75,12 @@ export default function MapView() {
 
   // When mapInstance or buses change, update markers
   useEffect(() => {
-    if (mapInstance) {
+    const map = mapInstanceRef.current;
+    if (map) {
       // Clear existing markers
-      mapInstance.eachLayer((layer) => {
+      map.eachLayer((layer) => {
         if (layer instanceof Marker) {
-          mapInstance.removeLayer(layer);
+          map.removeLayer(layer);
         }
       });
 
@@ -89,25 +92,27 @@ export default function MapView() {
           .bindPopup(
             `<b>${bus.routeName}</b> (ID: ${bus.id})<br />Status: ${bus.status}<br />Next Stop: ${bus.nextStop}`
           )
-          .addTo(mapInstance)
+          .addTo(map)
       );
     }
-  }, [mapInstance, buses]);
+  }, [buses]);
 
   useEffect(() => {
-    if (mapInstance) {
-      mapInstance.setView(mapView.center, mapView.zoom);
+    const map = mapInstanceRef.current;
+    if (map) {
+      map.setView(mapView.center, mapView.zoom);
     }
-  }, [mapInstance, mapView]);
+  }, [mapView]);
 
   useEffect(() => {
-    if (isMapVisible && mapInstance) {
+    const map = mapInstanceRef.current;
+    if (isMapVisible && map) {
       const timer = setTimeout(() => {
-        mapInstance.invalidateSize();
+        map.invalidateSize();
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [isMapVisible, mapInstance]);
+  }, [isMapVisible]);
 
   // The div that will hold the map
   return <div ref={mapRef} className="h-full w-full" />;
