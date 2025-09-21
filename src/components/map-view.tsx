@@ -46,23 +46,20 @@ export default function MapView() {
 
   // This useEffect now correctly handles initialization and cleanup
   useEffect(() => {
-    // Ensure this runs only on the client
-    if (typeof window === 'undefined') return;
-
-    if (mapRef.current && !mapRef.current.hasAttribute('_leaflet_id')) {
+    if (mapRef.current && !mapInstanceRef.current) {
       const map = new LeafletMap(mapRef.current, {
         center: [30.7333, 76.7794],
         zoom: 13,
-        scrollWheelZoom: true,
+        scrollWheelZoom: false, // Disable scroll wheel zoom by default
       });
-      
-      mapInstanceRef.current = map;
-      setMapInstance(map);
 
       tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution:
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map);
+
+      mapInstanceRef.current = map;
+      setMapInstance(map);
     }
 
     // Crucial cleanup function
@@ -70,10 +67,14 @@ export default function MapView() {
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
-        setMapInstance(null);
+        // Also update the context to reflect the removal
+        if (mapInstance) {
+          setMapInstance(null);
+        }
       }
     };
-  }, [setMapInstance]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // When mapInstance or buses change, update markers
   useEffect(() => {
