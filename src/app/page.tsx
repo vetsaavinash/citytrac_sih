@@ -120,24 +120,18 @@ export default function Home() {
         </div>
         <div
           className={cn(
-            'w-0 md:w-[40%] transition-all duration-500 ease-in-out',
-            {
-              'w-full p-4 md:p-8': isMapVisible,
-              'w-0 p-0': !isMapVisible,
-            }
+            'transition-all duration-500 ease-in-out md:w-[40%]',
+            isMapVisible ? 'w-full p-4 md:p-8' : 'w-0 p-0'
           )}
         >
           <Card
             className={cn(
               'h-full w-full transition-opacity duration-500 ease-in-out',
-              {
-                'opacity-100': isMapVisible,
-                'opacity-0': !isMapVisible,
-              }
+              isMapVisible ? 'opacity-100' : 'opacity-0'
             )}
           >
             <CardContent className="h-full w-full p-0">
-              <MapView />
+              {isMapVisible && <MapView />}
             </CardContent>
           </Card>
         </div>

@@ -50,20 +50,16 @@ export default function MapView() {
   const { buses, setMapInstance } = useMapContext();
   const mapRef = useRef<LeafletMap | null>(null);
 
-  const setMapRef = (map: LeafletMap | null) => {
-    if (map) {
-      mapRef.current = map;
-      setMapInstance(map);
-    }
-  };
-
   return (
     <MapContainer
       center={[30.7333, 76.7794]}
       zoom={13}
       scrollWheelZoom={true}
       className="h-full w-full"
-      whenCreated={setMapRef}
+      whenCreated={(map) => {
+        mapRef.current = map;
+        setMapInstance(map);
+      }}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
