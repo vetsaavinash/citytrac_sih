@@ -31,7 +31,7 @@ function MapController() {
 }
 
 export default function MapView() {
-  const { buses } = useMapContext();
+  const { buses, setMapInstance } = useMapContext();
 
   return (
     <MapContainer
@@ -39,6 +39,8 @@ export default function MapView() {
       zoom={13}
       scrollWheelZoom={true}
       className="h-full w-full"
+      whenCreated={setMapInstance}
+      unmountOnCollapse={true}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
