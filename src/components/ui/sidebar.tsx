@@ -210,7 +210,7 @@ const Sidebar = React.forwardRef<
         ref={ref}
         className={cn(
           "group peer hidden md:block text-sidebar-foreground",
-          className,
+          className
         )}
         data-state={state}
         data-collapsible={state === "collapsed" ? collapsible : ""}
@@ -255,17 +255,23 @@ const Sidebar = React.forwardRef<
 Sidebar.displayName = "Sidebar"
 
 const SidebarTrigger = React.forwardRef<
-  React.ElementRef<typeof SheetTriggerPrimitive>,
-  React.ComponentProps<typeof SheetTriggerPrimitive>
->(({ className, asChild, ...props }, ref) => {
-  const { isMobile } = useSidebar();
-  
+  HTMLButtonElement,
+  React.ComponentProps<"button"> & { asChild?: boolean }
+>(({ className, asChild = false, ...props }, ref) => {
+  const { isMobile, toggleSidebar } = useSidebar()
+
   if (isMobile) {
-    return <SheetTriggerPrimitive ref={ref} className={cn(className)} {...props} />
+    return (
+      <SheetTriggerPrimitive
+        ref={ref}
+        className={cn(className)}
+        asChild={asChild}
+        {...props}
+      />
+    )
   }
 
-  const { toggleSidebar } = useSidebar();
-  const Comp = asChild ? Slot : "div";
+  const Comp = asChild ? Slot : "button"
 
   return (
     <Comp
@@ -274,7 +280,7 @@ const SidebarTrigger = React.forwardRef<
       className={cn("cursor-pointer", className)}
       {...props}
     />
-  );
+  )
 })
 SidebarTrigger.displayName = "SidebarTrigger"
 
