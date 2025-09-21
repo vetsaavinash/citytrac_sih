@@ -6,7 +6,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -14,8 +13,6 @@ import { mockBuses } from '@/lib/data';
 import type { Bus } from '@/lib/data';
 import {
   LocateFixed,
-  Clock,
-  Route,
   AlertCircle,
   RefreshCw,
   Loader2,
@@ -24,6 +21,13 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { useMapContext } from '@/context/map-context';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { cn } from '@/lib/utils';
 
 export function NearbyBuses() {
   const [nearbyBuses, setNearbyBuses] = useState<Bus[]>([]);
@@ -125,51 +129,70 @@ export function NearbyBuses() {
             <p>{error}</p>
           </div>
         ) : nearbyBuses.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Accordion type="single" collapsible className="w-full space-y-4">
             {nearbyBuses.map((bus) => (
-              <Card key={bus.id} className="flex flex-col">
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <CardTitle className="font-headline text-lg">
-                      {bus.routeName}
-                    </CardTitle>
-                    <Badge variant={getStatusVariant(bus.status)}>
-                      {bus.status}
-                    </Badge>
+              <AccordionItem
+                value={bus.id}
+                key={bus.id}
+                className="border rounded-lg"
+              >
+                <AccordionTrigger className="p-4 hover:no-underline">
+                  <div className="w-full">
+                    <div className="flex justify-between items-start">
+                      <CardTitle className="font-headline text-lg">
+                        {bus.routeName}
+                      </CardTitle>
+                      <Badge variant={getStatusVariant(bus.status)}>
+                        {bus.status}
+                      </Badge>
+                    </div>
+                    <CardDescription>Bus ID: {bus.id}</CardDescription>
+                    <div className="flex items-center justify-between text-sm text-muted-foreground mt-1">
+                      <p>Next Stop: {bus.nextStop}</p>
+                      <p>ETA: {bus.etaMinutes} minutes</p>
+                    </div>
                   </div>
-                  <CardDescription>Bus ID: {bus.id}</CardDescription>
-                </CardHeader>
-                <CardContent className="flex-grow space-y-3">
-                  <div className="flex items-center gap-2 text-sm">
-                    <Clock className="w-4 h-4 text-muted-foreground" />
-                    <span>
-                      ETA:{' '}
-                      <span className="font-semibold">
-                        {bus.etaMinutes} min
-                      </span>
-                    </span>
+                </AccordionTrigger>
+                <AccordionContent className="p-4 pt-0">
+                  <div className="space-y-4">
+                    <div>
+                      <h4 className="font-semibold mb-2">Stops:</h4>
+                      <ol className="relative border-l border-gray-200 dark:border-gray-700 ml-2">
+                        {bus.stops.map((stop, index) => (
+                          <li key={index} className="mb-4 ml-4">
+                            <div
+                              className={cn(
+                                'absolute w-3 h-3 bg-gray-200 rounded-full mt-1.5 -left-1.5 border border-white dark:border-gray-900 dark:bg-gray-700',
+                                bus.nextStop === stop && 'bg-primary'
+                              )}
+                            ></div>
+                            <p
+                              className={cn(
+                                'text-sm',
+                                bus.nextStop === stop &&
+                                  'font-bold text-primary'
+                              )}
+                            >
+                              {stop}
+                              {bus.nextStop === stop && ' (Next Stop)'}
+                            </p>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                    <Button
+                      variant="secondary"
+                      className="w-full"
+                      onClick={() => handleViewOnMap(bus)}
+                    >
+                      <Map className="mr-2 h-4 w-4" />
+                      Show on Map
+                    </Button>
                   </div>
-                  <div className="flex items-center gap-2 text-sm">
-                    <Route className="w-4 h-4 text-muted-foreground" />
-                    <span>
-                      Next Stop:{' '}
-                      <span className="font-semibold">{bus.nextStop}</span>
-                    </span>
-                  </div>
-                </CardContent>
-                <CardFooter>
-                  <Button
-                    variant="secondary"
-                    className="w-full"
-                    onClick={() => handleViewOnMap(bus)}
-                  >
-                    <Map className="mr-2 h-4 w-4" />
-                    Show on Map
-                  </Button>
-                </CardFooter>
-              </Card>
+                </AccordionContent>
+              </AccordionItem>
             ))}
-          </div>
+          </Accordion>
         ) : (
           <div className="text-center py-10">
             <p className="text-muted-foreground">

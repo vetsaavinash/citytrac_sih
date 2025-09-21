@@ -11,6 +11,7 @@ export type Bus = {
   status: 'On Time' | 'Delayed' | 'Maintenance';
   etaMinutes: number;
   nextStop: string;
+  stops: string[];
 };
 
 // Locations: Kakinada (16.9891, 82.2475), Rajahmundry (17.0005, 81.8040), Amalapuram (16.5779, 82.0064), Tuni (17.3551, 82.5492)
@@ -23,6 +24,7 @@ export const mockBuses: Bus[] = [
     status: 'On Time',
     etaMinutes: 15,
     nextStop: 'Samalkot',
+    stops: ['Kakinada', 'Samalkot', 'Peddapuram', 'Rangampeta', 'Rajahmundry'],
   },
   {
     id: 'BUS-102',
@@ -32,6 +34,7 @@ export const mockBuses: Bus[] = [
     status: 'Delayed',
     etaMinutes: 25,
     nextStop: 'Rangampeta',
+    stops: ['Kakinada', 'Samalkot', 'Peddapuram', 'Rangampeta', 'Rajahmundry'],
   },
   {
     id: 'BUS-201',
@@ -41,6 +44,7 @@ export const mockBuses: Bus[] = [
     status: 'On Time',
     etaMinutes: 10,
     nextStop: 'Yanam',
+    stops: ['Kakinada', 'Korangi', 'Yanam', 'Mummidivaram', 'Amalapuram'],
   },
   {
     id: 'BUS-202',
@@ -50,6 +54,7 @@ export const mockBuses: Bus[] = [
     status: 'On Time',
     etaMinutes: 20,
     nextStop: 'Amalapuram',
+    stops: ['Kakinada', 'Korangi', 'Yanam', 'Mummidivaram', 'Amalapuram'],
   },
   {
     id: 'BUS-301',
@@ -59,6 +64,7 @@ export const mockBuses: Bus[] = [
     status: 'Maintenance',
     etaMinutes: 99,
     nextStop: 'Depot',
+    stops: ['Rajahmundry', 'Diwancheruvu', 'Rajanagaram', 'Jaggampeta', 'Tuni'],
   },
   {
     id: 'BUS-302',
@@ -68,6 +74,14 @@ export const mockBuses: Bus[] = [
     status: 'On Time',
     etaMinutes: 30,
     nextStop: 'Moranpudi Jn.',
+    stops: [
+      'Rajahmundry',
+      'Diwancheruvu',
+      'Rajanagaram',
+      'Moranpudi Jn.',
+      'Jaggampeta',
+      'Tuni',
+    ],
   },
 ];
 
