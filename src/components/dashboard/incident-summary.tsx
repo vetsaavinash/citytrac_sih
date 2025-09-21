@@ -12,20 +12,17 @@ import { Button } from '@/components/ui/button';
 import { summarizeReportsAction } from '@/app/actions';
 import { Loader2, AlertTriangle } from 'lucide-react';
 
-const mockReports = [
-  'Bus BUS-002 on Tech Park Express is delayed by 15 minutes due to heavy traffic near City Center Plaza.',
-  'Breakdown reported for BUS-005. It is currently at the depot for maintenance.',
-  'Overcrowding reported on the City Center Loop (BUS-001) during evening peak hours.',
-  'Road closure on University Line affecting BUS-004. Rerouting may be necessary.',
-];
+type IncidentSummaryProps = {
+  reports: string[];
+};
 
-export function IncidentSummary() {
+export function IncidentSummary({ reports }: IncidentSummaryProps) {
   const [summary, setSummary] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSummarize = async () => {
     setIsLoading(true);
-    const result = await summarizeReportsAction(mockReports);
+    const result = await summarizeReportsAction(reports);
     setSummary(result);
     setIsLoading(false);
   };
@@ -39,7 +36,7 @@ export function IncidentSummary() {
             An AI-generated overview of current incidents.
           </CardDescription>
         </div>
-        <Button onClick={handleSummarize} disabled={isLoading}>
+        <Button onClick={handleSummarize} disabled={isLoading || reports.length === 0}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {isLoading ? 'Generating...' : 'Generate Summary'}
         </Button>
