@@ -12,6 +12,7 @@ import { NearbyBuses } from '@/components/nearby-buses';
 import { IncidentReporting } from '@/components/incident-reporting';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { List, Map, FileText } from 'lucide-react';
+import { SubmittedReports } from '@/components/submitted-reports';
 
 // Dynamically import the MapView component to avoid SSR issues with Leaflet
 const MapView = dynamic(() => import('@/components/map-view'), {
@@ -26,7 +27,8 @@ export default function Home() {
     zoom: 11,
   });
   const [focusedBus, setFocusedBus] = useState<Bus | null>(null);
-  const [mockReports, setMockReports] = useState<IncidentReport[]>(initialReports);
+  const [mockReports, setMockReports] =
+    useState<IncidentReport[]>(initialReports);
 
   const handleAddReport = (report: IncidentReport) => {
     setMockReports((prevReports) => [report, ...prevReports]);
@@ -40,14 +42,14 @@ export default function Home() {
     }
     setFocusedBus(null); // Clear focused bus on new search
   };
-  
+
   const handleShowBusOnMap = (bus: Bus) => {
     setFocusedBus(bus);
   };
 
   return (
-    <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
-      <div className="md:col-span-1 h-full">
+    <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 p-4">
+      <div className="lg:col-span-1 h-full">
         <Tabs defaultValue="live-tracking" className="h-full flex flex-col">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="live-tracking">
@@ -76,13 +78,14 @@ export default function Home() {
                 onShowBusOnMap={handleShowBusOnMap}
               />
             </TabsContent>
-            <TabsContent value="reporting">
+            <TabsContent value="reporting" className="space-y-4">
               <IncidentReporting onAddReport={handleAddReport} />
+              <SubmittedReports reports={mockReports} />
             </TabsContent>
           </ScrollArea>
         </Tabs>
       </div>
-      <div className="md:col-span-1 rounded-lg overflow-hidden h-[calc(100vh-5rem)] md:h-auto">
+      <div className="lg:col-span-1 rounded-lg overflow-hidden h-[calc(100vh-5rem)] md:h-auto">
         <MapView buses={buses} view={view} focusedBus={focusedBus} />
       </div>
     </div>
