@@ -142,7 +142,7 @@ function PageContent() {
             </TabsContent>
           </div>
           {activeTab !== 'incident-reporting' && (
-            <div className="hidden md:block md:col-span-1 h-[60vh] md:h-auto rounded-lg overflow-hidden">
+            <div className="hidden md:block md:col-span-1 h-[80vh] md:h-auto rounded-lg overflow-hidden">
               <MapView buses={mapBuses} view={mapView} />
             </div>
           )}
