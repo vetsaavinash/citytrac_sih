@@ -3,6 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { AppLayout } from '@/components/app-layout';
+import 'leaflet/dist/leaflet.css';
+import 'leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css';
 
 export const metadata: Metadata = {
   title: 'CityTrak',
@@ -39,6 +41,12 @@ export default function RootLayout({
       >
         <AppLayout>{children}</AppLayout>
         <Toaster />
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+   integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+   crossOrigin=""></script>
+        <script src="https://unpkg.com/leaflet-defaulticon-compatibility@0.1.2/dist/leaflet-defaulticon-compatibility.js"
+   integrity="sha256-xXQ revitalizeIcon/8k0RBrG7ARh/2FpJLsQ++HlJ2d/3g4v9P/w"
+   crossOrigin=""></script>
       </body>
     </html>
   );
