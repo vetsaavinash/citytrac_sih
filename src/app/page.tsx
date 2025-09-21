@@ -137,12 +137,14 @@ function PageContent() {
 export default function Home() {
   const { isMapVisible } = useMapContext();
   return (
-    <div className="flex flex-1 overflow-hidden">
-      <PageContent />
+    <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
+      <div className="md:flex-1 w-full overflow-y-auto">
+        <PageContent />
+      </div>
       <div
         className={cn(
           'relative transition-all duration-500 ease-in-out',
-          isMapVisible ? 'w-full md:w-[40%]' : 'w-0'
+          isMapVisible ? 'h-[50vh] md:h-full w-full md:w-[40%]' : 'h-0 w-0'
         )}
       >
         <div
