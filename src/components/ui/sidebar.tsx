@@ -259,6 +259,7 @@ const SidebarTrigger = React.forwardRef<
   React.ComponentProps<"button"> & { asChild?: boolean }
 >(({ className, asChild = false, ...props }, ref) => {
   const { isMobile, toggleSidebar } = useSidebar()
+  const Comp = asChild ? Slot : "button"
 
   if (isMobile) {
     return (
@@ -270,8 +271,6 @@ const SidebarTrigger = React.forwardRef<
       />
     )
   }
-
-  const Comp = asChild ? Slot : "button"
 
   return (
     <Comp
@@ -760,5 +759,3 @@ export {
   SidebarTrigger,
   useSidebar,
 }
-
-    
