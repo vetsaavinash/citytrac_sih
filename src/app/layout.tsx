@@ -34,8 +34,8 @@ export default function RootLayout({
         className={cn('font-body antialiased', 'min-h-screen bg-background')}
       >
         <MapProvider>
-          <AppLayout>{children}</AppLayout>
-          <Toaster />
+            <AppLayout>{children}</AppLayout>
+            <Toaster />
         </MapProvider>
       </body>
     </html>
