@@ -16,11 +16,9 @@ import {
   AlertCircle,
   RefreshCw,
   Loader2,
-  Map,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { useMapContext } from '@/context/map-context';
 import {
   Accordion,
   AccordionContent,
@@ -34,27 +32,19 @@ export function NearbyBuses() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
-  const { setBuses, setView, setIsMapVisible } = useMapContext();
 
   const findNearbyBuses = () => {
     setIsLoading(true);
     setError(null);
     setNearbyBuses([]);
-    // Ensure map is visible when this tab is active
-    setIsMapVisible(true);
+
     setTimeout(() => {
       try {
         const shuffled = [...mockBuses].sort(() => 0.5 - Math.random());
         const foundBuses = shuffled.slice(0, 3);
         setNearbyBuses(foundBuses);
-        setBuses(foundBuses); // Update buses on map
-        if (foundBuses.length > 0) {
-          // Center map on the first bus
-          setView([foundBuses[0].location.lat, foundBuses[0].location.lng], 14);
-        }
       } catch (e) {
         setError('Could not fetch nearby buses. Please try again.');
-        setBuses([]);
       } finally {
         setIsLoading(false);
       }
@@ -65,15 +55,6 @@ export function NearbyBuses() {
     findNearbyBuses();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const handleViewOnMap = (bus: Bus) => {
-    setView([bus.location.lat, bus.location.lng], 15);
-    setIsMapVisible(true);
-    toast({
-      title: 'Centering Map',
-      description: `Showing location for bus ${bus.id}.`,
-    });
-  };
 
   const getStatusVariant = (
     status: Bus['status']
@@ -180,14 +161,6 @@ export function NearbyBuses() {
                           ))}
                         </ol>
                       </div>
-                      <Button
-                        variant="secondary"
-                        className="w-full"
-                        onClick={() => handleViewOnMap(bus)}
-                      >
-                        <Map className="mr-2 h-4 w-4" />
-                        Show on Map
-                      </Button>
                     </div>
                   </AccordionContent>
                 </AccordionItem>

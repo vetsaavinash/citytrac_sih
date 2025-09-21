@@ -2,8 +2,6 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
-import { MapProvider } from '@/context/map-context';
-import 'leaflet/dist/leaflet.css';
 import { AppLayout } from '@/components/app-layout';
 
 export const metadata: Metadata = {
@@ -33,10 +31,8 @@ export default function RootLayout({
       <body
         className={cn('font-body antialiased', 'min-h-screen bg-background')}
       >
-        <MapProvider>
-            <AppLayout>{children}</AppLayout>
-            <Toaster />
-        </MapProvider>
+        <AppLayout>{children}</AppLayout>
+        <Toaster />
       </body>
     </html>
   );

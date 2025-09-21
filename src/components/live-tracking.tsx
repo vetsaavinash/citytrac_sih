@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Search, Loader2, Lightbulb, Map } from 'lucide-react';
+import { Search, Loader2, Lightbulb } from 'lucide-react';
 import { suggestRoutesAction } from '@/app/actions';
 import type { GenerateBusRouteSuggestionsOutput } from '@/ai/flows/generate-bus-route-suggestions';
 import {
@@ -26,7 +26,6 @@ import {
 import { mockBuses, mockReports } from '@/lib/data';
 import type { Bus } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
-import { useMapContext } from '@/context/map-context';
 import {
   Accordion,
   AccordionContent,
@@ -41,7 +40,6 @@ export function LiveTracking() {
   const [isSearching, setIsSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<Bus[]>([]);
   const { toast } = useToast();
-  const { setBuses, setView, setIsMapVisible } = useMapContext();
 
   const [suggestions, setSuggestions] =
     useState<GenerateBusRouteSuggestionsOutput | null>(null);
@@ -52,20 +50,13 @@ export function LiveTracking() {
     if (!from || !to) return;
     setIsSearching(true);
     setSearchResults([]);
-    setIsMapVisible(true);
     setTimeout(() => {
       // In a real app, you would filter buses based on the route.
       // For this demo, we'll just show a random subset of mock buses.
       const shuffled = [...mockBuses].sort(() => 0.5 - Math.random());
       const busesToShow = shuffled.slice(0, 5);
       setSearchResults(busesToShow);
-      setBuses(busesToShow); // Update buses on the map
       if (busesToShow.length > 0) {
-        // Center map on the first bus
-        setView(
-          [busesToShow[0].location.lat, busesToShow[0].location.lng],
-          14
-        );
       }
       setIsSearching(false);
       toast({
@@ -91,15 +82,6 @@ export function LiveTracking() {
     setSuggestions(result);
     setIsSuggesting(false);
     setShowSuggestions(true);
-  };
-
-  const handleViewOnMap = (bus: Bus) => {
-    setView([bus.location.lat, bus.location.lng], 15);
-    setIsMapVisible(true);
-    toast({
-      title: 'Centering Map',
-      description: `Showing location for bus ${bus.id}.`,
-    });
   };
 
   return (
@@ -224,14 +206,6 @@ export function LiveTracking() {
                             ))}
                           </ol>
                         </div>
-                        <Button
-                          variant="secondary"
-                          className="w-full"
-                          onClick={() => handleViewOnMap(bus)}
-                        >
-                          <Map className="mr-2 h-4 w-4" />
-                          Show on Map
-                        </Button>
                       </div>
                     </AccordionContent>
                   </AccordionItem>
