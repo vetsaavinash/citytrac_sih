@@ -4,6 +4,7 @@ import { OverviewStats } from '@/components/dashboard/overview-stats';
 import { IncidentSummary } from '@/components/dashboard/incident-summary';
 import { DepotStatus } from '@/components/dashboard/depot-status';
 import { mockReports } from '@/lib/data';
+import { ActiveBuses } from '@/components/dashboard/active-buses';
 
 export default function DashboardPage() {
   // In a real app, this data would come from a database.
@@ -17,13 +18,12 @@ export default function DashboardPage() {
       </div>
       <div className="space-y-4">
         <OverviewStats />
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-          <div className="col-span-4">
-            <IncidentSummary reports={reports} />
-          </div>
-          <div className="col-span-4 md:col-span-3">
-            <DepotStatus />
-          </div>
+        <div className="grid gap-4">
+          <IncidentSummary reports={reports} />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <ActiveBuses />
+          <DepotStatus />
         </div>
       </div>
     </div>

@@ -60,7 +60,7 @@ export function IncidentSummary({ reports }: IncidentSummaryProps) {
           <span className="sr-only">Refresh Summary</span>
         </Button>
       </CardHeader>
-      <CardContent className="h-[140px] flex items-center justify-center">
+      <CardContent className="min-h-[120px] flex items-center justify-center">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center text-center text-sm text-muted-foreground">
             <Loader2 className="w-8 h-8 mb-2 animate-spin" />
