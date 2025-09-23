@@ -237,9 +237,11 @@ export function LiveTracking({
       <AlertDialog open={showSuggestions} onOpenChange={setShowSuggestions}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
-              <Lightbulb className="text-amber-500" />
-              Alternative Route Suggestions
+            <AlertDialogTitle>
+              <div className="flex items-center gap-2">
+                <Lightbulb className="text-amber-500" />
+                Alternative Route Suggestions
+              </div>
             </AlertDialogTitle>
             <AlertDialogDescription>
               Based on current incidents, here are some alternative routes for
@@ -283,3 +285,5 @@ export function LiveTracking({
     </>
   );
 }
+
+    
