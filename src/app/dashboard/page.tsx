@@ -1,15 +1,19 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { OverviewStats } from '@/components/dashboard/overview-stats';
 import { IncidentSummary } from '@/components/dashboard/incident-summary';
 import { DepotStatus } from '@/components/dashboard/depot-status';
-import { mockReports } from '@/lib/data';
+import { mockReports as initialReports } from '@/lib/data';
 import { ActiveBuses } from '@/components/dashboard/active-buses';
 
 export default function DashboardPage() {
-  // In a real app, this data would come from a database.
-  // For now, we use the mock data directly which can be updated by the main page.
-  const reports = mockReports.map((r) => r.details);
+  const [reports, setReports] = useState<string[]>([]);
+
+  useEffect(() => {
+    // Load mock reports on the client side to avoid hydration issues
+    setReports(initialReports.map((r) => r.details));
+  }, []);
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">

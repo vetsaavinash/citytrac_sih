@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Card,
   CardContent,
@@ -19,23 +19,34 @@ type IncidentSummaryProps = {
 export function IncidentSummary({ reports }: IncidentSummaryProps) {
   const [summary, setSummary] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [isClient, setIsClient] = useState(false);
 
-  const handleSummarize = async () => {
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  const handleSummarize = useCallback(async () => {
     if (reports.length === 0) {
       setSummary('There are no incident reports to summarize.');
       setIsLoading(false);
       return;
     }
     setIsLoading(true);
-    const result = await summarizeReportsAction(reports);
-    setSummary(result);
-    setIsLoading(false);
-  };
+    try {
+      const result = await summarizeReportsAction(reports);
+      setSummary(result);
+    } catch (error) {
+      setSummary('Could not generate a summary at this time.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [reports]);
 
   useEffect(() => {
-    handleSummarize();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reports]);
+    if (isClient) {
+      handleSummarize();
+    }
+  }, [isClient, handleSummarize]);
 
   return (
     <Card>
@@ -48,7 +59,7 @@ export function IncidentSummary({ reports }: IncidentSummaryProps) {
         </div>
         <Button
           onClick={handleSummarize}
-          disabled={isLoading}
+          disabled={isLoading || !isClient}
           size="icon"
           variant="outline"
         >
@@ -61,7 +72,7 @@ export function IncidentSummary({ reports }: IncidentSummaryProps) {
         </Button>
       </CardHeader>
       <CardContent className="min-h-[120px] flex items-center justify-center">
-        {isLoading ? (
+        {!isClient || isLoading ? (
           <div className="flex flex-col items-center justify-center text-center text-sm text-muted-foreground">
             <Loader2 className="w-8 h-8 mb-2 animate-spin" />
             <p>Generating AI summary...</p>

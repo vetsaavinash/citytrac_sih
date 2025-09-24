@@ -31,8 +31,9 @@ import {
 } from '@/components/ui/card';
 import { incidentTypes, mockRoutes } from '@/lib/data';
 import type { IncidentReport } from '@/lib/types';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CheckCircle, Loader2 } from 'lucide-react';
+import { Skeleton } from './ui/skeleton';
 
 const formSchema = z.object({
   busRoute: z.string().min(1, 'Please select a bus route.'),
@@ -51,6 +52,11 @@ type IncidentReportingProps = {
 export function IncidentReporting({ onAddReport }: IncidentReportingProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -91,7 +97,27 @@ export function IncidentReporting({ onAddReport }: IncidentReportingProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {isSubmitted ? (
+        {!isClient ? (
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-1/4" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-1/4" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-1/4" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-1/4" />
+              <Skeleton className="h-20 w-full" />
+            </div>
+            <Skeleton className="h-10 w-full" />
+          </div>
+        ) : isSubmitted ? (
           <div className="flex flex-col items-center justify-center h-full min-h-[450px] text-center animate-in fade-in-50">
             <CheckCircle className="w-16 h-16 text-green-500 mb-4" />
             <h3 className="text-xl font-semibold">Report Submitted</h3>

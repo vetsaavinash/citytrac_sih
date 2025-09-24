@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Bus, IncidentReport } from '@/lib/data';
 import { mockReports as initialReports } from '@/lib/data';
 import type { LatLngExpression } from 'leaflet';
@@ -27,9 +27,13 @@ export default function Home() {
     zoom: 11,
   });
   const [focusedBus, setFocusedBus] = useState<Bus | null>(null);
-  const [mockReports, setMockReports] =
-    useState<IncidentReport[]>(initialReports);
+  const [mockReports, setMockReports] = useState<IncidentReport[]>([]);
   const [activeTab, setActiveTab] = useState('live-tracking');
+
+  // Load mock reports on the client side to avoid hydration issues
+  useEffect(() => {
+    setMockReports(initialReports);
+  }, []);
 
   const handleAddReport = (report: IncidentReport) => {
     setMockReports((prevReports) => [report, ...prevReports]);
@@ -49,12 +53,12 @@ export default function Home() {
   };
 
   return (
-    <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-4 p-4">
+    <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
       <div
         className={
           activeTab === 'reporting'
-            ? 'lg:col-span-2 h-full'
-            : 'lg:col-span-1 h-full'
+            ? 'md:col-span-2 h-full'
+            : 'md:col-span-1 h-full'
         }
       >
         <Tabs
@@ -99,7 +103,7 @@ export default function Home() {
         </Tabs>
       </div>
       {activeTab !== 'reporting' && (
-        <div className="lg:col-span-1 rounded-lg overflow-hidden h-[calc(100vh-5rem)] md:h-auto">
+        <div className="hidden md:block md:col-span-1 rounded-lg overflow-hidden h-[calc(100vh-5rem)] md:h-auto">
           <MapView buses={buses} view={view} focusedBus={focusedBus} />
         </div>
       )}
