@@ -26,6 +26,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
+import { Skeleton } from './ui/skeleton';
 
 type NearbyBusesProps = {
   onBusesFound: (buses: Bus[]) => void;
@@ -39,6 +40,13 @@ export function NearbyBuses({
   const [nearbyBuses, setNearbyBuses] = useState<Bus[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+    findNearbyBuses();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const findNearbyBuses = () => {
     setIsLoading(true);
@@ -59,11 +67,6 @@ export function NearbyBuses({
     }, 1500);
   };
 
-  useEffect(() => {
-    findNearbyBuses();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const getStatusVariant = (
     status: Bus['status']
   ): 'default' | 'destructive' | 'secondary' => {
@@ -77,6 +80,103 @@ export function NearbyBuses({
       default:
         return 'secondary';
     }
+  };
+
+  const renderContent = () => {
+    if (!isClient || isLoading) {
+      return (
+        <div className="text-center py-10 flex flex-col items-center gap-2">
+          <Loader2 className="h-6 w-6 animate-spin" />
+          <p className="text-muted-foreground">
+            Finding buses near your location...
+          </p>
+        </div>
+      );
+    }
+    if (error) {
+      return (
+        <div className="text-center py-10 text-destructive flex flex-col items-center gap-2">
+          <AlertCircle />
+          <p>{error}</p>
+        </div>
+      );
+    }
+    if (nearbyBuses.length > 0) {
+      return (
+        <Accordion type="single" collapsible className="w-full space-y-4">
+          {nearbyBuses.map((bus) => (
+            <AccordionItem
+              value={bus.id}
+              key={bus.id}
+              className="border rounded-lg"
+            >
+              <AccordionTrigger className="p-4 hover:no-underline">
+                <div className="w-full">
+                  <div className="flex justify-between items-start">
+                    <CardTitle className="font-headline text-lg">
+                      {bus.routeName}
+                    </CardTitle>
+                    <Badge variant={getStatusVariant(bus.status)}>
+                      {bus.status}
+                    </Badge>
+                  </div>
+                  <CardDescription>Bus ID: {bus.id}</CardDescription>
+                  <div className="flex items-center justify-between text-sm text-muted-foreground mt-1">
+                    <p>Next Stop: {bus.nextStop}</p>
+                    <p>ETA: {bus.etaMinutes} minutes</p>
+                  </div>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="p-4 pt-0">
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="font-semibold mb-2">Stops:</h4>
+                    <ol className="relative border-l border-gray-200 dark:border-gray-700 ml-2">
+                      {bus.stops.map((stop, index) => (
+                        <li key={index} className="mb-4 ml-4">
+                          <div
+                            className={cn(
+                              'absolute w-3 h-3 bg-gray-200 rounded-full mt-1.5 -left-1.5 border border-white dark:border-gray-900 dark:bg-gray-700',
+                              bus.nextStop === stop && 'bg-primary'
+                            )}
+                          ></div>
+                          <p
+                            className={cn(
+                              'text-sm',
+                              bus.nextStop === stop && 'font-bold text-primary'
+                            )}
+                          >
+                            {stop}
+                            {bus.nextStop === stop && ' (Next Stop)'}
+                          </p>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => onShowBusOnMap(bus)}
+                  >
+                    <MapPin className="mr-2 h-4 w-4" />
+                    Show in map
+                  </Button>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      );
+    }
+
+    return (
+      <div className="text-center py-10">
+        <p className="text-muted-foreground">
+          No nearby buses found. Try refreshing.
+        </p>
+      </div>
+    );
   };
 
   return (
@@ -93,7 +193,7 @@ export function NearbyBuses({
             variant="outline"
             size="icon"
             onClick={findNearbyBuses}
-            disabled={isLoading}
+            disabled={isLoading || !isClient}
           >
             {isLoading ? (
               <RefreshCw className="h-4 w-4 animate-spin" />
@@ -104,93 +204,7 @@ export function NearbyBuses({
           </Button>
         </div>
       </CardHeader>
-      <CardContent>
-        {isLoading ? (
-          <div className="text-center py-10 flex flex-col items-center gap-2">
-            <Loader2 className="h-6 w-6 animate-spin" />
-            <p className="text-muted-foreground">
-              Finding buses near your location...
-            </p>
-          </div>
-        ) : error ? (
-          <div className="text-center py-10 text-destructive flex flex-col items-center gap-2">
-            <AlertCircle />
-            <p>{error}</p>
-          </div>
-        ) : nearbyBuses.length > 0 ? (
-          <Accordion type="single" collapsible className="w-full space-y-4">
-            {nearbyBuses.map((bus) => (
-              <AccordionItem
-                value={bus.id}
-                key={bus.id}
-                className="border rounded-lg"
-              >
-                <AccordionTrigger className="p-4 hover:no-underline">
-                  <div className="w-full">
-                    <div className="flex justify-between items-start">
-                      <CardTitle className="font-headline text-lg">
-                        {bus.routeName}
-                      </CardTitle>
-                      <Badge variant={getStatusVariant(bus.status)}>
-                        {bus.status}
-                      </Badge>
-                    </div>
-                    <CardDescription>Bus ID: {bus.id}</CardDescription>
-                    <div className="flex items-center justify-between text-sm text-muted-foreground mt-1">
-                      <p>Next Stop: {bus.nextStop}</p>
-                      <p>ETA: {bus.etaMinutes} minutes</p>
-                    </div>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent className="p-4 pt-0">
-                  <div className="space-y-4">
-                    <div>
-                      <h4 className="font-semibold mb-2">Stops:</h4>
-                      <ol className="relative border-l border-gray-200 dark:border-gray-700 ml-2">
-                        {bus.stops.map((stop, index) => (
-                          <li key={index} className="mb-4 ml-4">
-                            <div
-                              className={cn(
-                                'absolute w-3 h-3 bg-gray-200 rounded-full mt-1.5 -left-1.5 border border-white dark:border-gray-900 dark:bg-gray-700',
-                                bus.nextStop === stop && 'bg-primary'
-                              )}
-                            ></div>
-                            <p
-                              className={cn(
-                                'text-sm',
-                                bus.nextStop === stop &&
-                                  'font-bold text-primary'
-                              )}
-                            >
-                              {stop}
-                              {bus.nextStop === stop && ' (Next Stop)'}
-                            </p>
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="w-full"
-                      onClick={() => onShowBusOnMap(bus)}
-                    >
-                      <MapPin className="mr-2 h-4 w-4" />
-                      Show in map
-                    </Button>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        ) : (
-          <div className="text-center py-10">
-            <p className="text-muted-foreground">
-              No nearby buses found. Try refreshing.
-            </p>
-          </div>
-        )}
-      </CardContent>
+      <CardContent>{renderContent()}</CardContent>
     </Card>
   );
 }

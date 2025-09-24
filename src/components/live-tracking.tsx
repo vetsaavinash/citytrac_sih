@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -33,6 +33,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
+import { Skeleton } from './ui/skeleton';
 
 type LiveTrackingProps = {
   onSearchResults: (buses: Bus[]) => void;
@@ -48,6 +49,11 @@ export function LiveTracking({
   const [isSearching, setIsSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<Bus[]>([]);
   const { toast } = useToast();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const [suggestions, setSuggestions] =
     useState<GenerateBusRouteSuggestionsOutput | null>(null);
@@ -92,6 +98,35 @@ export function LiveTracking({
     setIsSuggesting(false);
     setShowSuggestions(true);
   };
+
+  if (!isClient) {
+    return (
+      <div className="space-y-6">
+        <Card>
+          <CardHeader>
+            <Skeleton className="h-6 w-1/2" />
+            <Skeleton className="h-4 w-3/4" />
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4">
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-1/4" />
+                <Skeleton className="h-10 w-full" />
+              </div>
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-1/4" />
+                <Skeleton className="h-10 w-full" />
+              </div>
+              <div className="flex gap-2 flex-col sm:flex-row">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -285,5 +320,3 @@ export function LiveTracking({
     </>
   );
 }
-
-    

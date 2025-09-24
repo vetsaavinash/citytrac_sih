@@ -88,6 +88,133 @@ export function IncidentReporting({ onAddReport }: IncidentReportingProps) {
     setTimeout(() => setIsSubmitted(false), 5000);
   }
 
+  const renderSkeleton = () => (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-1/4" />
+        <Skeleton className="h-10 w-full" />
+      </div>
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-1/4" />
+        <Skeleton className="h-10 w-full" />
+      </div>
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-1/4" />
+        <Skeleton className="h-10 w-full" />
+      </div>
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-1/4" />
+        <Skeleton className="h-20 w-full" />
+      </div>
+      <Skeleton className="h-10 w-full" />
+    </div>
+  );
+
+  const renderSuccessMessage = () => (
+    <div className="flex flex-col items-center justify-center h-full min-h-[450px] text-center animate-in fade-in-50">
+      <CheckCircle className="w-16 h-16 text-green-500 mb-4" />
+      <h3 className="text-xl font-semibold">Report Submitted</h3>
+      <p className="text-muted-foreground mt-2">
+        Thank you for your feedback! You can track its status in the
+        'Submitted Reports' list.
+      </p>
+    </div>
+  );
+
+  const renderForm = () => (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <FormField
+          control={form.control}
+          name="busRoute"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Bus Route</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a bus route" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {mockRoutes.map((route) => (
+                    <SelectItem key={route} value={route}>
+                      {route}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="location"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Location</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder="e.g., Near Sector 17 bus stand"
+                  {...field}
+                />
+              </FormControl>
+              <FormDescription>
+                Describe where the incident occurred.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="incidentType"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Type of Incident</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select an incident type" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {incidentTypes.map((type) => (
+                    <SelectItem key={type} value={type}>
+                      {type}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="details"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Details</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder="Describe the incident in more detail..."
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <Button type="submit" disabled={isSubmitting} className="w-full">
+          {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {isSubmitting ? 'Submitting...' : 'Submit Report'}
+        </Button>
+      </form>
+    </Form>
+  );
+
   return (
     <Card>
       <CardHeader>
@@ -97,136 +224,11 @@ export function IncidentReporting({ onAddReport }: IncidentReportingProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {!isClient ? (
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-1/4" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-1/4" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-1/4" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-1/4" />
-              <Skeleton className="h-20 w-full" />
-            </div>
-            <Skeleton className="h-10 w-full" />
-          </div>
-        ) : isSubmitted ? (
-          <div className="flex flex-col items-center justify-center h-full min-h-[450px] text-center animate-in fade-in-50">
-            <CheckCircle className="w-16 h-16 text-green-500 mb-4" />
-            <h3 className="text-xl font-semibold">Report Submitted</h3>
-            <p className="text-muted-foreground mt-2">
-              Thank you for your feedback! You can track its status in the
-              'Submitted Reports' list.
-            </p>
-          </div>
-        ) : (
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="busRoute"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Bus Route</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a bus route" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {mockRoutes.map((route) => (
-                          <SelectItem key={route} value={route}>
-                            {route}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="location"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Location</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="e.g., Near Sector 17 bus stand"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      Describe where the incident occurred.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="incidentType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Type of Incident</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select an incident type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {incidentTypes.map((type) => (
-                          <SelectItem key={type} value={type}>
-                            {type}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="details"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Details</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Describe the incident in more detail..."
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" disabled={isSubmitting} className="w-full">
-                {isSubmitting && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                )}
-                {isSubmitting ? 'Submitting...' : 'Submit Report'}
-              </Button>
-            </form>
-          </Form>
-        )}
+        {!isClient
+          ? renderSkeleton()
+          : isSubmitted
+          ? renderSuccessMessage()
+          : renderForm()}
       </CardContent>
     </Card>
   );
